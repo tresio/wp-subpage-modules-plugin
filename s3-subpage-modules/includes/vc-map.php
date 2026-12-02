@@ -1236,7 +1236,7 @@ function s3sp_register_modules() {
 										'heading'     => 'Title tag',
 										'param_name'  => 'title_tag',
 										'value'       => s3sp_opts( array( 'h3' => 'H3 (default)', 'h2' => 'H2' ) ),
-										'description' => 'The box looks the same either way. Use H2 only if the page outline calls for it.',
+										'description' => 'H3 uses your Salient Heading 3 style and H2 uses Heading 2, so H2 looks larger. Use H2 only if the page outline calls for it.',
 									),
 									array( 'type' => 'textarea', 'heading' => 'Text', 'param_name' => 'text' ),
 									array( 'type' => 'vc_link', 'heading' => 'Link (optional)', 'param_name' => 'link' ),

@@ -228,6 +228,10 @@ function s3sp_brand_css() {
 	if ( '' !== $hf['weight'] ) {
 		$vars['--s3sp-weight-heading'] = $hf['weight'];
 	}
+	$bw = s3sp_salient_bold_weight();
+	if ( '' !== $bw ) {
+		$vars['--s3sp-weight-bold'] = $bw;
+	}
 
 	$css = ':root{';
 	foreach ( $vars as $k => $v ) {

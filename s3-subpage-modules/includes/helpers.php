@@ -97,6 +97,20 @@ function s3sp_salient_heading_font() {
 	return array( 'family' => '', 'weight' => '' );
 }
 
+/**
+ * Weight Salient uses for bold text (Typography > General HTML elements > Bold), or '' when it has none.
+ * Bold and strong tags already get it from Salient directly; this is for the few labels the modules
+ * make bold with a class (price names, read-more links).
+ */
+function s3sp_salient_bold_weight() {
+	$o = s3sp_salient_options();
+	if ( empty( $o['bold_font_family'] ) || ! is_array( $o['bold_font_family'] ) || empty( $o['bold_font_family']['font-weight'] ) ) {
+		return '';
+	}
+	$w = (int) $o['bold_font_family']['font-weight'];
+	return ( $w >= 100 && $w <= 900 ) ? (string) $w : '';
+}
+
 function s3sp_salient_color( $option_key ) {
 	$o = s3sp_salient_options();
 	if ( empty( $o[ $option_key ] ) || ! is_string( $o[ $option_key ] ) ) {

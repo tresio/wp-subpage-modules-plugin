@@ -32,9 +32,8 @@
 	max-width: none;
 	margin: 0;
 	clear: both;
+	/* Body text takes Salient's Body Font settings (family, size, line height): nothing is set here. */
 	font-family: inherit;
-	font-size: clamp(1rem, .96rem + .18vw, 1.125rem);
-	line-height: 1.7;
 	text-align: left;
 	-webkit-text-size-adjust: 100%;
 }
@@ -155,20 +154,15 @@
 /* Typography                                                          */
 /* ------------------------------------------------------------------ */
 
-/* No font-family or font-weight here: real headings take Salient's own Heading 1 to 6 typography settings. */
+/* Real headings (H1 to H6) set no font, size, weight, line height, spacing or case here:
+   they take Salient > Typography > General HTML elements (Heading 1 to 6) exactly as the rest of the site does.
+   Only spacing and color are ours. */
 .s3sp .s3sp-heading {
 	color: inherit;
-	line-height: 1.15;
-	letter-spacing: 0;
 	margin: 0 0 .55em;
 	padding: 0;
-	text-transform: none;
 	overflow-wrap: break-word;
 }
-.s3sp .s3sp-heading--h1 { font-size: clamp(2.25rem, 1.55rem + 3vw, 4.25rem); }
-.s3sp .s3sp-heading--h2 { font-size: clamp(1.85rem, 1.3rem + 2.2vw, 3.1rem); }
-.s3sp .s3sp-heading--h3 { font-size: clamp(1.35rem, 1.15rem + .9vw, 1.85rem); }
-.s3sp .s3sp-heading--h4 { font-size: clamp(1.1rem, 1.02rem + .4vw, 1.35rem); }
 
 .s3sp .s3sp-eyebrow {
 	margin: 0 0 .9rem;
@@ -183,7 +177,7 @@
 
 .s3sp .s3sp-subheading {
 	margin: -.2em 0 1.25rem;
-	font-size: clamp(1.05rem, 1rem + .3vw, 1.25rem);
+	font-size: 1.15em;
 	opacity: .85;
 }
 
@@ -207,7 +201,7 @@
 .s3sp-header--center .s3sp-heading { margin-bottom: .4em; }
 .s3sp-header .s3sp-richtext p:last-child { margin-bottom: 0; }
 
-.s3sp-disclaimer { margin: .25rem 0 0; font-size: .875rem; opacity: .75; }
+.s3sp-disclaimer { margin: .25rem 0 0; font-size: .85em; opacity: .75; }
 
 /* ------------------------------------------------------------------ */
 /* Buttons                                                             */
@@ -293,13 +287,13 @@
 .s3sp--text-light .s3sp-btn--secondary:hover,
 .s3sp--text-light .s3sp-btn--secondary:focus-visible { color: var(--s3sp-text-light, #fff) !important; border-color: currentColor; }
 
-.s3sp .s3sp-readmore { color: inherit; font-weight: 600; text-decoration: none; }
+.s3sp .s3sp-readmore { color: inherit; font-weight: var(--s3sp-weight-bold, 600); text-decoration: none; }
 
 /* ------------------------------------------------------------------ */
 /* Breadcrumbs                                                         */
 /* ------------------------------------------------------------------ */
 
-.s3sp .s3sp-breadcrumbs { margin: .85rem 0 1.5rem; font-size: .875rem; line-height: 1.4; }
+.s3sp .s3sp-breadcrumbs { margin: .85rem 0 1.5rem; font-size: .9em; line-height: 1.4; }
 .s3sp .s3sp-breadcrumbs ol {
 	display: flex;
 	flex-wrap: wrap;
@@ -730,6 +724,7 @@
 .s3sp-tabs--flat .s3sp-tabs__panel { display: block; animation: none; }
 .s3sp-tabs--flat .s3sp-tabs__panel + .s3sp-tabs__panel { margin-top: 3rem; }
 .s3sp-tabs__acc { display: none; }
+.s3sp .s3sp-tabs__acchead { display: none; margin: 0; padding: 0; color: inherit; }
 @keyframes s3spFade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
 	.s3sp-tabs__panel.is-active { animation: none; }
@@ -763,16 +758,14 @@
 		border: 0;
 		border-radius: 0;
 		box-shadow: none;
-		font-family: var(--s3sp-font-heading, inherit);
-		font-size: 1.2rem;
-		font-weight: var(--s3sp-weight-heading, 400);
-		line-height: 1.3;
-		letter-spacing: 0;
-		text-transform: none;
+		font: inherit;
+		letter-spacing: inherit;
+		text-transform: inherit;
 		text-align: left;
 		color: inherit;
 		cursor: pointer;
 	}
+	.s3sp .s3sp-tabs--m-accordion .s3sp-tabs__acchead { display: block; }
 	.s3sp-tabs--m-accordion .s3sp-tabs__body { display: none; padding: 0 0 1.5rem; }
 	.s3sp-tabs--m-accordion .s3sp-tabs__panel.is-active .s3sp-tabs__body { display: block; animation: s3spFade .3s ease; }
 	.s3sp-tabs--m-accordion .s3sp-tabs__title { display: none; }
@@ -816,18 +809,13 @@
 .s3sp-pgroup:last-child { margin-bottom: 0; }
 .s3sp .s3sp-pgroup__title {
 	margin: 0 0 .75rem;
-	font-family: inherit;
-	font-size: .875rem;
-	font-weight: 700;
-	letter-spacing: .14em;
-	text-transform: uppercase;
 	color: var(--s3sp-brand2, #b08d57);
 }
 .s3sp--text-light .s3sp-pgroup__title { color: inherit; }
 .s3sp-prows { margin: 0; padding: 0; list-style: none; }
 .s3sp-prows .s3sp-prow { margin: 0; padding: 1rem 0; border-bottom: 1px solid var(--s3sp-line); }
 .s3sp-prow__main { display: flex; align-items: baseline; gap: .75rem; }
-.s3sp-prow__name { flex: 0 1 auto; min-width: 0; font-weight: 600; overflow-wrap: break-word; }
+.s3sp-prow__name { flex: 0 1 auto; min-width: 0; font-weight: var(--s3sp-weight-bold, 600); overflow-wrap: break-word; }
 .s3sp-prow__leader { display: none; }
 .s3sp-prows--divider .s3sp-prow__name { flex: 1 1 auto; }
 .s3sp-prows--leader .s3sp-prow__leader {
@@ -841,10 +829,10 @@
 .s3sp-prows--leader .s3sp-prow { border-bottom: 0; padding: .7rem 0; }
 .s3sp-prow__price { flex: 0 0 auto; margin-left: auto; font-family: var(--s3sp-font-heading, inherit); font-size: 1.15em; white-space: nowrap; }
 .s3sp-prow__suffix { margin-left: .2em; font-size: .8em; opacity: .75; }
-.s3sp-prow__note { display: block; margin-top: .15rem; font-size: .875rem; color: var(--s3sp-brand2, #b08d57); }
+.s3sp-prow__note { display: block; margin-top: .15rem; font-size: .9em; color: var(--s3sp-brand2, #b08d57); }
 .s3sp--text-light .s3sp-prow__note { color: inherit; opacity: .8; }
-.s3sp .s3sp-prow__desc { margin: .35rem 0 0; font-size: .9rem; opacity: .8; }
-.s3sp-pgroup__foot { margin: .9rem 0 0; font-size: .85rem; opacity: .7; }
+.s3sp .s3sp-prow__desc { margin: .35rem 0 0; font-size: .95em; opacity: .8; }
+.s3sp-pgroup__foot { margin: .9rem 0 0; font-size: .85em; opacity: .7; }
 
 /* ------------------------------------------------------------------ */
 /* 10. FAQ                                                             */
@@ -854,7 +842,7 @@
 .s3sp-faq__head .s3sp-heading { margin-bottom: .4em; }
 .s3sp-faq__item { border-bottom: 1px solid var(--s3sp-line); }
 .s3sp-faq__item:first-child { border-top: 1px solid var(--s3sp-line); }
-.s3sp .s3sp-faq__q { margin: 0; padding: 0; font-size: inherit; line-height: inherit; font-weight: inherit; letter-spacing: 0; text-transform: none; color: inherit; }
+.s3sp .s3sp-faq__q { margin: 0; padding: 0; color: inherit; }
 .s3sp .s3sp-faq__q button {
 	display: flex;
 	align-items: center;
@@ -867,13 +855,10 @@
 	border: 0;
 	border-radius: 0;
 	box-shadow: none;
-	font-family: var(--s3sp-font-heading, inherit);
-	font-size: clamp(1.05rem, 1rem + .35vw, 1.3rem);
-	font-weight: var(--s3sp-weight-heading, 400);
-	line-height: 1.35;
-	letter-spacing: 0;
+	font: inherit;
+	letter-spacing: inherit;
+	text-transform: inherit;
 	text-align: left;
-	text-transform: none;
 	color: inherit;
 	cursor: pointer;
 }
@@ -1070,8 +1055,8 @@
 
 /* Layout: two cases side by side / featured: caption under the photos */
 .s3sp-ba__case--stack { gap: .75rem; }
-.s3sp-ba__caption { display: block; text-align: center; font-size: .9rem; }
-.s3sp-ba__label-sm { display: block; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; font-size: .8rem; }
+.s3sp-ba__caption { display: block; text-align: center; font-size: .9em; }
+.s3sp-ba__label-sm { display: block; font-weight: var(--s3sp-weight-bold, 700); letter-spacing: .1em; text-transform: uppercase; font-size: .85em; }
 .s3sp-ba__cap { display: block; opacity: .85; }
 
 /* Layout 1: single case, full width slide */
@@ -1130,8 +1115,8 @@
 }
 .s3sp-quote-card blockquote::before,
 .s3sp-quote-card blockquote::after { content: none; }
-.s3sp-quote-card figcaption { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .15rem; font-size: .9rem; }
-.s3sp-quote-card figcaption strong { font-size: 1rem; letter-spacing: .08em; text-transform: uppercase; }
+.s3sp-quote-card figcaption { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .15rem; font-size: .9em; }
+.s3sp-quote-card figcaption strong { letter-spacing: .08em; text-transform: uppercase; }
 .s3sp-quote-card figcaption span { opacity: .75; }
 .s3sp-quote .s3sp-slider--quote .s3sp-slider__slide { padding: 2px; }
 

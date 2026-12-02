@@ -357,7 +357,7 @@ function s3sp_render_tabs( $atts, $content = '' ) {
 		$body .= s3sp_button( $ta['btn_link'], $ta['btn_label'], 'outline', $ta['btn_new_tab'] );
 
 		$panels .= '<div class="s3sp-tabs__panel' . ( $on ? ' is-active' : '' ) . '" id="tab-' . esc_attr( $slug ) . '" role="tabpanel" aria-labelledby="tabbtn-' . esc_attr( $slug ) . '">';
-		$panels .= '<button type="button" class="s3sp-tabs__acc" aria-expanded="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '<span class="s3sp-acc-icon" aria-hidden="true"></span></button>';
+		$panels .= '<h3 class="s3sp-tabs__acchead"><button type="button" class="s3sp-tabs__acc" aria-expanded="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '<span class="s3sp-acc-icon" aria-hidden="true"></span></button></h3>';
 		$panels .= '<div class="s3sp-tabs__body"><div class="s3sp-tabs__split s3sp-tabs__split--' . $layout . '">' . $title_html . '<div class="s3sp-tabs__copy">' . $body . '</div></div></div>';
 		$panels .= '</div>';
 	}

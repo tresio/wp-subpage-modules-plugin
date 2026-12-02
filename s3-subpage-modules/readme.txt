@@ -3,7 +3,7 @@ Contributors: Studio 3 Marketing
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.1.30
+Stable tag: 0.1.31
 License: Proprietary, Studio 3 Marketing
 
 Reusable WPBakery modules for service, treatment and pricing subpages on the Salient theme.
@@ -54,6 +54,9 @@ Image-beside-text layouts stack below 1000px. Tabs become an accordion on mobile
 * In WPBakery's front-end editor, items inside Tabbed Services and Services Menu update on save; use the backend editor for live structure.
 
 == Changelog ==
+
+= 0.1.31 =
+Headings (H1-H6), body text, bold and italic in every module now come from Salient > Typography > General HTML Elements instead of the plugin's own sizes.
 
 = 0.1.0 =
 First release.
