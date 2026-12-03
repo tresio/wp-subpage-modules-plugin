@@ -200,6 +200,11 @@
 .s3sp-header--center { text-align: center; max-width: 760px; margin-left: auto; margin-right: auto; }
 .s3sp-header--center .s3sp-heading { margin-bottom: .4em; }
 .s3sp-header .s3sp-richtext p:last-child { margin-bottom: 0; }
+/* Header with no intro: heading, header and first-row padding all 20% tighter (Treatment Overview).
+   The header margin is 80% of the normal one minus the 20% taken back from the item padding (1.1rem, or 1.5rem with the icon above). */
+.s3sp .s3sp-header--tight .s3sp-heading { margin-bottom: .32em; }
+.s3sp .s3sp-header--tight { margin-bottom: calc(clamp(1.75rem, 4vw, 3rem) * .8 - 1.1rem * .2); }
+.s3sp .s3sp-header--tight-top { margin-bottom: calc(clamp(1.75rem, 4vw, 3rem) * .8 - 1.5rem * .2); }
 
 .s3sp-disclaimer { margin: .25rem 0 0; font-size: .85em; opacity: .75; }
 
@@ -221,7 +226,11 @@
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	flex: 1 1 100%;
+	/* Content width at every screen size, like Salient's own buttons (inline-block, no mobile override).
+	   max-width keeps a very long label inside the screen. */
+	flex: 0 0 auto;
+	width: auto;
+	max-width: 100%;
 	min-height: 48px;
 	padding: .85em 1.9em;
 	border: 2px solid transparent;
@@ -236,9 +245,6 @@
 	text-transform: var(--s3sp-btn-transform, uppercase);
 	cursor: pointer;
 	transition: background-color .2s ease, color .2s ease, border-color .2s ease;
-}
-@media (min-width: 690px) {
-	.s3sp .s3sp-btn { flex: 0 0 auto; }
 }
 .s3sp .s3sp-btn--filled {
 	background: var(--s3sp-btn-bg, #b08d57);
@@ -293,7 +299,7 @@
 /* Breadcrumbs                                                         */
 /* ------------------------------------------------------------------ */
 
-.s3sp .s3sp-breadcrumbs { margin: .85rem 0 1.5rem; font-size: .9em; line-height: 1.4; }
+.s3sp .s3sp-breadcrumbs { margin: .85rem 0 1.5rem; font-size: var(--s3sp-crumb-size, .9em); line-height: 1.4; color: var(--s3sp-crumb-text, inherit); }
 .s3sp .s3sp-breadcrumbs ol {
 	display: flex;
 	flex-wrap: wrap;
@@ -329,9 +335,14 @@
 	mask: var(--s3sp-crumb-arrows) center / contain no-repeat;
 }
 .s3sp { --s3sp-crumb-arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 1.5 7 6l-4.5 4.5'/%3E%3Cpath d='M9 1.5 13.5 6 9 10.5'/%3E%3C/svg%3E"); }
-.s3sp .s3sp-breadcrumbs a { color: inherit; text-decoration: none; opacity: .85; }
-.s3sp .s3sp-breadcrumbs a:hover { opacity: 1; }
-.s3sp .s3sp-breadcrumbs [aria-current] { opacity: .65; }
+/* Every crumb (links and the current page) shares one color; a link changes to the hover color on hover or
+   keyboard focus. !important so the theme's own link colors cannot win. */
+.s3sp.s3sp .s3sp-breadcrumbs a,
+.s3sp.s3sp .s3sp-breadcrumbs a:visited,
+.s3sp.s3sp .s3sp-breadcrumbs span { color: var(--s3sp-crumb-text, inherit) !important; text-decoration: none; opacity: 1; }
+.s3sp.s3sp .s3sp-breadcrumbs a { transition: color .15s ease; }
+.s3sp.s3sp .s3sp-breadcrumbs a:hover,
+.s3sp.s3sp .s3sp-breadcrumbs a:focus-visible { color: var(--s3sp-crumb-hover, inherit) !important; }
 
 /* ------------------------------------------------------------------ */
 /* Media fill (hero, split layouts)                                    */
@@ -614,6 +625,42 @@
 		transform: translateX(-.5px);
 		pointer-events: none;
 	}
+}
+
+/* ------------------------------------------------------------------ */
+/* Three columns, text only                                            */
+/* ------------------------------------------------------------------ */
+
+.s3sp-threecol__head { max-width: 820px; margin: 0 auto clamp(1.75rem, 3vw, 2.75rem); text-align: center; }
+.s3sp-threecol__head .s3sp-heading { margin-bottom: .35em; }
+.s3sp-threecol__cols {
+	--s3sp-t3-gap: clamp(2rem, 4vw, 4rem);
+	display: grid;
+	grid-template-columns: 1fr;
+	gap: 1.5rem;
+	position: relative;
+}
+.s3sp-threecol__col { min-width: 0; }
+.s3sp-threecol--divider .s3sp-threecol__col + .s3sp-threecol__col { padding-top: 1.5rem; border-top: 1px solid var(--s3sp-line); }
+.s3sp-threecol__actions { margin-top: clamp(1.75rem, 3vw, 2.5rem); }
+/* Three columns need the room of a small desktop; below that the columns stack. */
+@media (min-width: 1000px) {
+	.s3sp-threecol__cols { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3sp-t3-gap); align-items: start; }
+	.s3sp-threecol--divider .s3sp-threecol__col + .s3sp-threecol__col { padding-top: 0; border-top: 0; }
+	/* Two vertical lines, each centered in the gap between columns, full height. */
+	.s3sp-threecol--divider .s3sp-threecol__cols::before,
+	.s3sp-threecol--divider .s3sp-threecol__cols::after {
+		content: "";
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		width: 1px;
+		background: var(--s3sp-line);
+		transform: translateX(-.5px);
+		pointer-events: none;
+	}
+	.s3sp-threecol--divider .s3sp-threecol__cols::before { left: calc((100% - 2 * var(--s3sp-t3-gap)) / 3 + var(--s3sp-t3-gap) / 2); }
+	.s3sp-threecol--divider .s3sp-threecol__cols::after { left: calc((100% - 2 * var(--s3sp-t3-gap)) * 2 / 3 + var(--s3sp-t3-gap) * 1.5); }
 }
 
 /* ------------------------------------------------------------------ */
@@ -938,11 +985,12 @@
 /* ------------------------------------------------------------------ */
 
 .s3sp-overview { display: grid; grid-template-columns: 1fr; gap: 0 clamp(1.5rem, 4vw, 3rem); }
-.s3sp-ov-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 0; border-bottom: 1px solid var(--s3sp-line); }
+.s3sp-ov-item { display: flex; align-items: flex-start; gap: 1rem; padding: 1.1rem 0; }
+.s3sp-overview--divider .s3sp-ov-item { border-bottom: 1px solid var(--s3sp-line); }
 .s3sp-ov-item .s3sp-icon { flex: 0 0 auto; width: 48px; height: 48px; margin: 0; font-size: 30px; }
 .s3sp .s3sp-ov-item__label { margin: 0 0 .15em; }
 .s3sp .s3sp-ov-item__value { margin: 0; opacity: .9; }
-.s3sp-overview--icon-top .s3sp-ov-item { flex-direction: column; align-items: center; text-align: center; border-bottom: 0; padding: 1.5rem .5rem; }
+.s3sp-overview--icon-top .s3sp-ov-item { flex-direction: column; align-items: center; text-align: center; padding: 1.5rem .5rem; }
 .s3sp-overview--icon-top .s3sp-ov-item .s3sp-icon { margin-bottom: .25rem; }
 
 @media (min-width: 690px) {

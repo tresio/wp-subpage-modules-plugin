@@ -247,6 +247,23 @@ function s3sp_defaults( $tag = '' ) {
 			'content' => $para_a . $para_b,
 		);
 
+		$table['s3sp_three_col_text'] = array(
+			'atts'    => array_merge(
+				$c,
+				$btn,
+				array(
+					'eyebrow'       => '',
+					'heading'       => 'Section Heading Goes Here',
+					'heading_level' => 'h2',
+					'subheading'    => '',
+					'copy_2'        => 'Add a second column of copy here. Keep each paragraph to two or three sentences so it stays easy to read on a phone.',
+					'copy_3'        => 'Add a third column of copy here. Three short columns work best for steps, benefits or a few related points.',
+					'divider'       => 'yes',
+				)
+			),
+			'content' => '<p>Replace this paragraph with your own copy. Explain the treatment, who it is for, and what a patient can expect, in a clear and reassuring tone.</p>',
+		);
+
 		$table['s3sp_full_text'] = array(
 			'atts'    => array_merge(
 				$c,
@@ -448,6 +465,7 @@ function s3sp_defaults( $tag = '' ) {
 					'intro'         => '',
 					'columns'       => '3',
 					'icon_position' => 'left',
+					'divider'       => 'no',
 					'items'         => s3sp_group_encode(
 						array(
 							array( 'icon_type' => 'none', 'icon_fontawesome' => '', 'icon_image' => '', 'label' => 'Treatment Label', 'value' => 'Lorem ipsum dolor sit amet' ),

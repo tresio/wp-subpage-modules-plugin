@@ -21,6 +21,9 @@ function s3sp_settings_defaults() {
 		'cream'         => '#f6f1ea',
 		'text_light'    => '#ffffff',
 		'text_dark'     => '#222222',
+		'crumb_size'    => '',
+		'crumb_text'    => '#1f3a4d',
+		'crumb_hover'   => '#b08d57',
 		'btn_shape'     => 'rounded',
 		'btn_filled_bg' => '#b08d57',
 		'btn_filled_text' => '#ffffff',
@@ -69,7 +72,23 @@ function s3sp_color_sources() {
 		'brand2' => array( 'extra-color-1', 'Salient Extra Color #1' ),
 		'brand3' => array( 'extra-color-2', 'Salient Extra Color #2' ),
 		'dark'   => array( 'extra-color-3', 'Salient Extra Color #3' ),
+		// Breadcrumbs: text = Accent Color, hover = Extra Color #1 (both overridable on the settings page).
+		'crumb_text'  => array( 'accent-color', 'Salient Accent Color' ),
+		'crumb_hover' => array( 'extra-color-1', 'Salient Extra Color #1' ),
 	);
+}
+
+/**
+ * A size in px from a settings field: '' when blank or not a usable number, otherwise the number
+ * (decimals allowed, "16" and "16px" both work) kept between $min and $max.
+ */
+function s3sp_clean_size( $value, $min = 8, $max = 60 ) {
+	$n = preg_replace( '/[^0-9.]/', '', (string) $value );
+	if ( '' === $n || ! is_numeric( $n ) || (float) $n <= 0 ) {
+		return '';
+	}
+	$n = max( $min, min( $max, (float) $n ) );
+	return rtrim( rtrim( number_format( $n, 2, '.', '' ), '0' ), '.' );
 }
 
 /**

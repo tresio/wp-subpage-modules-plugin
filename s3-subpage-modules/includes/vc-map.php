@@ -748,6 +748,50 @@ function s3sp_register_modules() {
 		)
 	);
 
+	/* Three Columns, Text Only ------------------------------------ */
+	$tag = 's3sp_three_col_text';
+	vc_map(
+		s3sp_element(
+			'S3E | Three Columns Text Only',
+			$tag,
+			'Centered heading above three copy columns',
+			array_merge(
+				s3sp_group_params(
+					$tag,
+					'Content',
+					array(
+						s3sp_eyebrow_param(),
+						s3sp_heading_param(),
+						s3sp_level_param( $tag ),
+						s3sp_subheading_param(),
+						s3sp_content_param( 'Column 1 copy' ),
+						array(
+							'type'        => 'textarea_safe',
+							'heading'     => 'Column 2 copy',
+							'param_name'  => 'copy_2',
+							'description' => 'A blank line starts a new paragraph. Simple HTML such as links and bold is allowed.',
+						),
+						array(
+							'type'        => 'textarea_safe',
+							'heading'     => 'Column 3 copy',
+							'param_name'  => 'copy_3',
+							'description' => 'A blank line starts a new paragraph. Simple HTML such as links and bold is allowed.',
+						),
+					)
+				),
+				s3sp_group_params(
+					$tag,
+					'Layout',
+					array(
+						s3sp_yesno( 'divider', 'Show divider lines', 'Thin vertical lines between the three columns (horizontal lines when the columns stack on tablet and mobile).' ),
+					)
+				),
+				s3sp_button_params( $tag ),
+				s3sp_section_params( $tag )
+			)
+		)
+	);
+
 	/* 6. Before & After Slider ------------------------------------- */
 	$tag = 's3sp_ba_slider';
 	vc_map(
@@ -1235,8 +1279,14 @@ function s3sp_register_modules() {
 										'type'        => 'dropdown',
 										'heading'     => 'Title tag',
 										'param_name'  => 'title_tag',
-										'value'       => s3sp_opts( array( 'h3' => 'H3 (default)', 'h2' => 'H2' ) ),
-										'description' => 'H3 uses your Salient Heading 3 style and H2 uses Heading 2, so H2 looks larger. Use H2 only if the page outline calls for it.',
+										'value'       => s3sp_opts(
+											array(
+												'h3'  => 'H3 (default)',
+												'h3s' => 'H3, smaller font (uses the Heading 4 size)',
+												'h2'  => 'H2',
+											)
+										),
+										'description' => 'H3 uses your Salient Heading 3 style. "H3, smaller font" is still an H3 for the page outline but is sized like Heading 4 in Salient > Typography > General HTML Elements, which suits long titles. H2 uses Heading 2, so it looks larger.',
 									),
 									array( 'type' => 'textarea', 'heading' => 'Text', 'param_name' => 'text' ),
 									array( 'type' => 'vc_link', 'heading' => 'Link (optional)', 'param_name' => 'link' ),
@@ -1400,6 +1450,12 @@ function s3sp_register_modules() {
 							'heading'    => 'Icon position',
 							'param_name' => 'icon_position',
 							'value'      => s3sp_opts( array( 'left' => 'Left of the text', 'top' => 'Above the text' ) ),
+						),
+						array(
+							'type'       => 'dropdown',
+							'heading'    => 'Divider line under each item',
+							'param_name' => 'divider',
+							'value'      => s3sp_opts( array( 'no' => 'No divider (default)', 'yes' => 'Show a divider line' ) ),
 						),
 					)
 				),

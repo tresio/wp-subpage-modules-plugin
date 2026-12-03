@@ -20,6 +20,11 @@ function s3sp_settings_fields() {
 			'text_light' => array( 'Text on dark backgrounds', 'color' ),
 			'text_dark'  => array( 'Text on light backgrounds', 'color' ),
 		),
+		'Breadcrumb options' => array(
+			'crumb_size'  => array( 'Breadcrumb font size (px)', 'size' ),
+			'crumb_text'  => array( 'Breadcrumb text color', 'color' ),
+			'crumb_hover' => array( 'Breadcrumb hover color', 'color' ),
+		),
 		'Buttons'        => array(
 			'btn_shape'          => array( 'Shape', 'select', array( 'square' => 'Square', 'rounded' => 'Rounded', 'pill' => 'Pill' ) ),
 			'btn_transform'      => array( 'Text transform', 'select', array( 'none' => 'None', 'uppercase' => 'Uppercase' ) ),
@@ -91,6 +96,10 @@ function s3sp_sanitize_settings( $input ) {
 				case 'number':
 					$out[ $key ] = (string) max( 0, absint( $val ) );
 					break;
+				case 'size':
+					// Blank = the stylesheet's default size.
+					$out[ $key ] = s3sp_clean_size( $val );
+					break;
 				case 'select':
 					$out[ $key ] = array_key_exists( $val, $def[2] ) ? $val : $defaults[ $key ];
 					break;
@@ -133,6 +142,15 @@ function s3sp_button_color_notes() {
 	);
 }
 
+/**
+ * Help text for the breadcrumb fields.
+ */
+function s3sp_crumb_notes() {
+	return array(
+		'crumb_size' => 'Blank: slightly smaller than the surrounding body text. Enter a number such as 15 (8 to 60).',
+	);
+}
+
 function s3sp_settings_page() {
 	if ( ! current_user_can( 'manage_options' ) ) {
 		return;
@@ -143,7 +161,7 @@ function s3sp_settings_page() {
 	$sources  = s3sp_color_sources();
 	$resolved = s3sp_resolved_defaults();
 	echo '<div class="wrap"><h1>S3E Subpages: Brand Settings</h1>';
-	echo '<p>These settings style every S3E Subpages module on this site. Leave a color blank to use the matching Salient color (Brand 1 = Accent Color, Brand 2 to 3 = Extra Color #1 to #2, Dark = Extra Color #3). Fonts are not set here: the modules use the fonts in Salient &gt; Typography (Heading 1 to 6 and Body).</p>';
+	echo '<p>These settings style every S3E Subpages module on this site. Leave a color blank to use the matching Salient color (Brand 1 = Accent Color, Brand 2 to 3 = Extra Color #1 to #2, Dark = Extra Color #3, Breadcrumb text = Accent Color, Breadcrumb hover = Extra Color #1). Fonts are not set here: the modules use the fonts in Salient &gt; Typography (Heading 1 to 6 and Body).</p>';
 	echo '<form method="post" action="options.php">';
 	settings_fields( 's3sp_settings' );
 	foreach ( s3sp_settings_fields() as $group => $fields ) {
@@ -158,10 +176,17 @@ function s3sp_settings_page() {
 				}
 				echo '</select>';
 			} else {
-				$cls   = 'color' === $def[1] ? 's3sp-color' : 'regular-text';
-				$type  = 'number' === $def[1] ? 'number' : 'text';
+				$cls   = 'color' === $def[1] ? 's3sp-color' : ( 'size' === $def[1] ? 'small-text' : 'regular-text' );
+				$type  = in_array( $def[1], array( 'number', 'size' ), true ) ? 'number' : 'text';
 				$value = 'color' === $def[1] ? ( isset( $raw[ $key ] ) ? $raw[ $key ] : '' ) : $s[ $key ];
-				echo '<input type="' . esc_attr( $type ) . '" class="' . esc_attr( $cls ) . '" id="s3sp_' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '">';
+				$extra_attr = 'size' === $def[1] ? ' min="8" max="60" step="any" placeholder="Default"' : '';
+				echo '<input type="' . esc_attr( $type ) . '" class="' . esc_attr( $cls ) . '" id="s3sp_' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . $extra_attr . '>';
+				if ( 'size' === $def[1] ) {
+					$notes = s3sp_crumb_notes();
+					if ( isset( $notes[ $key ] ) ) {
+						echo '<p class="description">' . esc_html( $notes[ $key ] ) . '</p>';
+					}
+				}
 				if ( 'color' === $def[1] ) {
 					$notes = s3sp_button_color_notes();
 					if ( isset( $notes[ $key ] ) ) {
@@ -205,6 +230,8 @@ function s3sp_brand_css() {
 		'--s3sp-cream'          => $s['cream'],
 		'--s3sp-text-light'     => $s['text_light'],
 		'--s3sp-text-dark'      => $s['text_dark'],
+		'--s3sp-crumb-text'     => $s['crumb_text'],
+		'--s3sp-crumb-hover'    => $s['crumb_hover'],
 		'--s3sp-btn-radius'     => $r,
 		'--s3sp-btn-transform'  => 'uppercase' === $s['btn_transform'] ? 'uppercase' : 'none',
 		'--s3sp-btn-bg'         => $s['btn_filled_bg'],
@@ -227,6 +254,10 @@ function s3sp_brand_css() {
 	}
 	if ( '' !== $hf['weight'] ) {
 		$vars['--s3sp-weight-heading'] = $hf['weight'];
+	}
+	$crumb_size = s3sp_clean_size( $s['crumb_size'] );
+	if ( '' !== $crumb_size ) {
+		$vars['--s3sp-crumb-size'] = $crumb_size . 'px';
 	}
 	$bw = s3sp_salient_bold_weight();
 	if ( '' !== $bw ) {

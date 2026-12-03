@@ -254,6 +254,45 @@ function s3sp_render_two_col_text( $atts, $content = '' ) {
 add_shortcode( 's3sp_two_col_text', 's3sp_render_two_col_text' );
 
 /* ------------------------------------------------------------------ */
+/* Three Columns, Text Only                                            */
+/* ------------------------------------------------------------------ */
+
+function s3sp_render_three_col_text( $atts, $content = '' ) {
+	$a   = s3sp_atts( 's3sp_three_col_text', $atts );
+	$div = 'yes' === $a['divider'];
+
+	$head  = '<div class="s3sp-threecol__head">';
+	$head .= s3sp_eyebrow( $a['eyebrow'] );
+	$head .= s3sp_heading( $a['heading'], $a['heading_level'] );
+	if ( '' !== trim( (string) $a['subheading'] ) ) {
+		$head .= '<p class="s3sp-subheading">' . s3sp_text( $a['subheading'] ) . '</p>';
+	}
+	$head .= '</div>';
+
+	$defaults = s3sp_defaults( 's3sp_three_col_text' );
+	$cols     = '<div class="s3sp-threecol__cols">';
+	// First column is the element's Copy field; an empty column shows its default copy.
+	$cols .= '<div class="s3sp-threecol__col"><div class="s3sp-richtext">' . s3sp_content( $content, 's3sp_three_col_text' ) . '</div></div>';
+	foreach ( array( 'copy_2', 'copy_3' ) as $key ) {
+		$text = (string) $a[ $key ];
+		if ( function_exists( 'vc_value_from_safe' ) && '' !== $text ) {
+			$text = vc_value_from_safe( $text );
+		}
+		if ( '' === trim( wp_strip_all_tags( $text ) ) ) {
+			$text = $defaults['atts'][ $key ];
+		}
+		$cols .= '<div class="s3sp-threecol__col"><div class="s3sp-richtext">' . wpautop( wp_kses_post( $text ) ) . '</div></div>';
+	}
+	$cols .= '</div>';
+	$btns  = s3sp_buttons( $a, 's3sp-buttons--center' );
+
+	$html  = s3sp_section_open( $a, 'three-col-text' );
+	$html .= '<div class="s3sp__inner"><div class="s3sp-threecol' . ( $div ? ' s3sp-threecol--divider' : '' ) . '">' . $head . $cols . ( '' !== $btns ? '<div class="s3sp-threecol__actions">' . $btns . '</div>' : '' ) . '</div></div>';
+	return $html . s3sp_section_close();
+}
+add_shortcode( 's3sp_three_col_text', 's3sp_render_three_col_text' );
+
+/* ------------------------------------------------------------------ */
 /* 7. Full Width, Text Only                                            */
 /* ------------------------------------------------------------------ */
 
@@ -578,9 +617,13 @@ function s3sp_render_boxes( $atts, $content = '' ) {
 		$grid .= s3sp_icon_html( $row );
 		$title = s3sp_row( $row, 'title', '' );
 		if ( '' !== $title ) {
-			// Heading tag is H3 unless the box asks for H2; the look stays the same either way.
-			$tt    = s3sp_pick( s3sp_row( $row, 'title_tag', 'h3' ), array( 'h3', 'h2' ), 'h3' );
-			$grid .= '<' . $tt . ' class="s3sp-heading s3sp-heading--h3 s3sp-box__title">' . s3sp_text( $title ) . '</' . $tt . '>';
+			// H3 by default, H2 on request. "h3s" is a real H3 that takes its look from Salient's H4 settings:
+			// Salient's own nectar-inherit-h4 class carries the H4 font, size, line height and weight,
+			// including the tablet and mobile sizes.
+			$tt    = s3sp_pick( s3sp_row( $row, 'title_tag', 'h3' ), array( 'h3', 'h3s', 'h2' ), 'h3' );
+			$small = 'h3s' === $tt;
+			$tag   = $small ? 'h3' : $tt;
+			$grid .= '<' . $tag . ' class="s3sp-heading s3sp-heading--h3 s3sp-box__title' . ( $small ? ' s3sp-box__title--small nectar-inherit-h4' : '' ) . '">' . s3sp_text( $title ) . '</' . $tag . '>';
 		}
 		$text = s3sp_row( $row, 'text', '' );
 		if ( '' !== $text ) {
@@ -668,13 +711,17 @@ function s3sp_render_overview( $atts, $content = '' ) {
 	$ipos = s3sp_pick( $a['icon_position'], array( 'left', 'top' ), 'left' );
 	$rows = array_slice( s3sp_group( $a['items'] ), 0, 6 );
 
-	$head = '<div class="s3sp-header s3sp-header--center">' . s3sp_heading( $a['heading'], $a['heading_level'] );
-	if ( '' !== trim( (string) $a['intro'] ) ) {
+	$has_intro = '' !== trim( (string) $a['intro'] );
+	$divider   = 'yes' === $a['divider'];
+
+	// Without an intro the heading sits closer to the items (20% less space); see .s3sp-header--tight.
+	$head = '<div class="s3sp-header s3sp-header--center' . ( $has_intro ? '' : ' s3sp-header--tight' . ( 'top' === $ipos ? ' s3sp-header--tight-top' : '' ) ) . '">' . s3sp_heading( $a['heading'], $a['heading_level'] );
+	if ( $has_intro ) {
 		$head .= '<div class="s3sp-richtext">' . wpautop( wp_kses_post( $a['intro'] ) ) . '</div>';
 	}
 	$head .= '</div>';
 
-	$grid = '<div class="s3sp-overview s3sp-overview--c' . $cols . ' s3sp-overview--icon-' . $ipos . '">';
+	$grid = '<div class="s3sp-overview s3sp-overview--c' . $cols . ' s3sp-overview--icon-' . $ipos . ( $divider ? ' s3sp-overview--divider' : '' ) . '">';
 	foreach ( $rows as $row ) {
 		$label = s3sp_row( $row, 'label', '' );
 		$value = s3sp_row( $row, 'value', '' );
