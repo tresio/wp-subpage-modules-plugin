@@ -39,6 +39,7 @@ function s3sp_templates() {
 		s3sp_sc( 's3sp_two_col_text', array( 'layout' => 'stacked', 'heading' => 'Section Heading Goes Here' ) ),
 		s3sp_sc( 's3sp_ba_slider', array( 'anchor' => 'before-after-slider' ) ),
 		s3sp_sc( 's3sp_full_text', array( 'anchor' => 'full-width-text', 'heading' => 'Section Heading Goes Here' ) ),
+		s3sp_sc( 's3sp_three_col_text', array( 'heading' => 'Section Heading Goes Here' ) ),
 		s3sp_sc( 's3sp_quote' ),
 		s3sp_sc( 's3sp_pricing', array( 'anchor' => 'services-menu-with-pricing' ) ),
 		s3sp_sc( 's3sp_cta', array( 'anchor' => 'subpage-cta', 'heading' => 'CTA Heading Goes Here' ) ),

@@ -337,6 +337,7 @@
 .s3sp { --s3sp-crumb-arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 12' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 1.5 7 6l-4.5 4.5'/%3E%3Cpath d='M9 1.5 13.5 6 9 10.5'/%3E%3C/svg%3E"); }
 /* Every crumb (links and the current page) shares one color; a link changes to the hover color on hover or
    keyboard focus. !important so the theme's own link colors cannot win. */
+.s3sp.s3sp .s3sp-breadcrumbs,
 .s3sp.s3sp .s3sp-breadcrumbs a,
 .s3sp.s3sp .s3sp-breadcrumbs a:visited,
 .s3sp.s3sp .s3sp-breadcrumbs span { color: var(--s3sp-crumb-text, inherit) !important; text-decoration: none; opacity: 1; }

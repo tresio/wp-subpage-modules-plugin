@@ -2,7 +2,7 @@
 /**
  * Plugin Name: S3E Subpage Modules
  * Description: Reusable WPBakery modules (Salient theme) for building service, treatment and pricing subpages. Responsive across large desktop, laptop, tablet and mobile.
- * Version: 0.1.33
+ * Version: 0.1.34
  * Author: Studio 3 Marketing
  * Requires PHP: 7.4
  * Text Domain: s3sp
@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'S3SP_VERSION', '0.1.33' );
+define( 'S3SP_VERSION', '0.1.34' );
 define( 'S3SP_PATH', plugin_dir_path( __FILE__ ) );
 define( 'S3SP_URL', plugin_dir_url( __FILE__ ) );
 define( 'S3SP_CATEGORY', 'S3E Subpages' );

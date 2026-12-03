@@ -269,7 +269,21 @@ function s3sp_brand_css() {
 		$css .= $k . ':' . $v . ';';
 	}
 	$css .= '}';
-	return $css . s3sp_button_override_css( $s );
+	return $css . s3sp_crumb_override_css( $s ) . s3sp_button_override_css( $s );
+}
+
+/**
+ * The breadcrumb font size, when one is set on this page. It is written as a rule (not only the
+ * --s3sp-crumb-size variable) with !important on the nav and every crumb inside it, so the saved size
+ * also wins over stray page-level or theme CSS aimed at the breadcrumbs. A blank field adds nothing.
+ */
+function s3sp_crumb_override_css( $s ) {
+	$size = s3sp_clean_size( isset( $s['crumb_size'] ) ? $s['crumb_size'] : '' );
+	if ( '' === $size ) {
+		return '';
+	}
+	$n = '.s3sp.s3sp .s3sp-breadcrumbs';
+	return $n . ',' . $n . ' ol,' . $n . ' li,' . $n . ' a,' . $n . ' span{font-size:' . $size . 'px !important}';
 }
 
 /**
