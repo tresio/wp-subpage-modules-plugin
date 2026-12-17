@@ -3,7 +3,7 @@ Contributors: Studio 3 Marketing
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.1.34
+Stable tag: 0.1.35
 License: Proprietary, Studio 3 Marketing
 
 Reusable WPBakery modules for service, treatment and pricing subpages on the Salient theme.
@@ -54,6 +54,11 @@ Image-beside-text layouts stack below 1000px. Tabs become an accordion on mobile
 * In WPBakery's front-end editor, items inside Tabbed Services and Services Menu update on save; use the backend editor for live structure.
 
 == Changelog ==
+
+= 0.1.35 =
+* Hero: new Image position and Background image position dropdowns (nine positions, Center Center by default).
+* Hero and two column photos now load a file large enough to cover their box, so they are no longer enlarged and soft.
+* Text sizes now follow Salient > Typography: eyebrows, buttons, tab labels and small print use Heading 6, subheadings Heading 5, the featured quote Heading 4 with the Italic font. Quick link numbers and prices use the body size.
 
 = 0.1.34 =
 * Breadcrumb font size: the size saved on the settings page now also wins over stray page-level or theme CSS aimed at the breadcrumbs, and the text color covers the whole breadcrumb including the arrows.

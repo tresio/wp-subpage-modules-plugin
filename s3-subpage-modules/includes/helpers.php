@@ -353,7 +353,7 @@ function s3sp_heading( $text, $level = 'h2', $class = '' ) {
 
 function s3sp_eyebrow( $text ) {
 	$text = trim( (string) $text );
-	return '' === $text ? '' : '<p class="s3sp-eyebrow">' . s3sp_text( $text ) . '</p>';
+	return '' === $text ? '' : '<div class="s3sp-eyebrow nectar-inherit-h6">' . s3sp_text( $text ) . '</div>';
 }
 
 function s3sp_link_parts( $value ) {
@@ -420,7 +420,7 @@ function s3sp_button( $url, $label = '', $style = 'filled', $new_tab = 'no', $fa
 	$blank = ( 'yes' === $new_tab ) || ( false !== strpos( $link['target'], '_blank' ) );
 	$attrs = $blank ? ' target="_blank" rel="noopener"' : '';
 	return sprintf(
-		'<a class="s3sp-btn s3sp-btn--%1$s %2$s" href="%3$s"%4$s>%5$s</a>',
+		'<a class="s3sp-btn nectar-inherit-h6 s3sp-btn--%1$s %2$s" href="%3$s"%4$s>%5$s</a>',
 		esc_attr( str_replace( '_', '-', $style ) ),
 		esc_attr( $extra_class ),
 		esc_url( $link['url'] ),
@@ -481,6 +481,14 @@ function s3sp_image_html( $attach_id, $alt = '', $class = '', $size = 'full', $s
 	}
 	$html = wp_get_attachment_image( (int) $attach_id, $size, false, $attrs );
 	return $html ? $html : '';
+}
+
+/**
+ * sizes attribute for a photo cropped to fill its box (3:2 photos assumed). $desktop_px is the
+ * photo width needed to cover the box height when the photo sits beside the text.
+ */
+function s3sp_cover_sizes( $desktop_px ) {
+	return '(min-width:1000px) max(50vw, ' . (int) $desktop_px . 'px), (min-width:690px) 100vw, 113vw';
 }
 
 function s3sp_image_url( $attach_id ) {

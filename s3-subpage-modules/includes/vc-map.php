@@ -465,6 +465,14 @@ function s3sp_register_modules() {
 							'dependency' => array( 'element' => 'layout', 'value' => array( 'text_left', 'image_left' ) ),
 						),
 						array(
+							'type'        => 'dropdown',
+							'heading'     => 'Image position',
+							'param_name'  => 'image_position',
+							'value'       => s3sp_opts( array( 'center center' => 'Center Center', 'center top' => 'Center Top', 'center bottom' => 'Center Bottom', 'left top' => 'Left Top', 'left center' => 'Left Center', 'left bottom' => 'Left Bottom', 'right top' => 'Right Top', 'right center' => 'Right Center', 'right bottom' => 'Right Bottom' ) ),
+							'description' => 'Which part of the Image stays in view when it is cropped to fit.',
+							'dependency'  => array( 'element' => 'layout', 'value' => array( 'text_left', 'image_left' ) ),
+						),
+						array(
 							'type'        => 'attach_image',
 							'heading'     => 'Background image (full width)',
 							'param_name'  => 'layout_bg_image',
@@ -509,6 +517,13 @@ function s3sp_register_modules() {
 							'heading'    => 'Background image',
 							'param_name' => 'col_bg_image',
 							'dependency' => array( 'element' => 'col_bg_type', 'value' => array( 'image' ) ),
+						),
+						array(
+							'type'        => 'dropdown',
+							'heading'     => 'Background image position',
+							'param_name'  => 'bg_position',
+							'value'       => s3sp_opts( array( 'center center' => 'Center Center', 'center top' => 'Center Top', 'center bottom' => 'Center Bottom', 'left top' => 'Left Top', 'left center' => 'Left Center', 'left bottom' => 'Left Bottom', 'right top' => 'Right Top', 'right center' => 'Right Center', 'right bottom' => 'Right Bottom' ) ),
+							'description' => 'Applies to the hero background images: full width, text column and Section background.',
 						),
 						array(
 							'type'       => 'dropdown',
