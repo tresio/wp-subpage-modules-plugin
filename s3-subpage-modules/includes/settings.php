@@ -24,6 +24,8 @@ function s3sp_settings_fields() {
 			'crumb_size'  => array( 'Breadcrumb font size (px)', 'size' ),
 			'crumb_text'  => array( 'Breadcrumb text color', 'color' ),
 			'crumb_hover' => array( 'Breadcrumb hover color', 'color' ),
+			'crumb_above' => array( 'Breadcrumb position in the hero', 'select', array( 'no' => 'Below the H1 (default)', 'yes' => 'Above the H1' ) ),
+			'crumb_sep'   => array( 'Breadcrumb divider character', 'char' ),
 		),
 		'Buttons'        => array(
 			'btn_shape'          => array( 'Shape', 'select', array( 'square' => 'Square', 'rounded' => 'Rounded', 'pill' => 'Pill' ) ),
@@ -100,6 +102,10 @@ function s3sp_sanitize_settings( $input ) {
 					// Blank = the stylesheet's default size.
 					$out[ $key ] = s3sp_clean_size( $val );
 					break;
+				case 'char':
+					// Blank = the built-in double arrow.
+					$out[ $key ] = s3sp_clean_sep( $val );
+					break;
 				case 'select':
 					$out[ $key ] = array_key_exists( $val, $def[2] ) ? $val : $defaults[ $key ];
 					break;
@@ -148,6 +154,8 @@ function s3sp_button_color_notes() {
 function s3sp_crumb_notes() {
 	return array(
 		'crumb_size' => 'Blank: slightly smaller than the surrounding body text. Enter a number such as 15 (8 to 60).',
+		'crumb_above' => 'Below the H1 is the default. Above the H1 shows the breadcrumbs first, then the H1, then the body copy in every Hero module. A Hero set to hide its breadcrumbs still shows none.',
+		'crumb_sep'  => 'Blank: the double arrow. Or enter one character, such as / or . or | or &gt; (up to 3 characters). It applies to every breadcrumb on the site.',
 	);
 }
 
@@ -175,16 +183,20 @@ function s3sp_settings_page() {
 					echo '<option value="' . esc_attr( $v ) . '"' . selected( $s[ $key ], $v, false ) . '>' . esc_html( $label ) . '</option>';
 				}
 				echo '</select>';
+				$notes = s3sp_crumb_notes();
+				if ( isset( $notes[ $key ] ) ) {
+					echo '<p class="description">' . wp_kses( $notes[ $key ], array() ) . '</p>';
+				}
 			} else {
-				$cls   = 'color' === $def[1] ? 's3sp-color' : ( 'size' === $def[1] ? 'small-text' : 'regular-text' );
+				$cls   = 'color' === $def[1] ? 's3sp-color' : ( in_array( $def[1], array( 'size', 'char' ), true ) ? 'small-text' : 'regular-text' );
 				$type  = in_array( $def[1], array( 'number', 'size' ), true ) ? 'number' : 'text';
 				$value = 'color' === $def[1] ? ( isset( $raw[ $key ] ) ? $raw[ $key ] : '' ) : $s[ $key ];
-				$extra_attr = 'size' === $def[1] ? ' min="8" max="60" step="any" placeholder="Default"' : '';
+				$extra_attr = 'size' === $def[1] ? ' min="8" max="60" step="any" placeholder="Default"' : ( 'char' === $def[1] ? ' maxlength="3" placeholder="Default"' : '' );
 				echo '<input type="' . esc_attr( $type ) . '" class="' . esc_attr( $cls ) . '" id="s3sp_' . esc_attr( $key ) . '" name="' . esc_attr( $name ) . '" value="' . esc_attr( $value ) . '"' . $extra_attr . '>';
-				if ( 'size' === $def[1] ) {
+				if ( in_array( $def[1], array( 'size', 'char' ), true ) ) {
 					$notes = s3sp_crumb_notes();
 					if ( isset( $notes[ $key ] ) ) {
-						echo '<p class="description">' . esc_html( $notes[ $key ] ) . '</p>';
+						echo '<p class="description">' . wp_kses( $notes[ $key ], array() ) . '</p>';
 					}
 				}
 				if ( 'color' === $def[1] ) {
@@ -278,12 +290,53 @@ function s3sp_brand_css() {
  * also wins over stray page-level or theme CSS aimed at the breadcrumbs. A blank field adds nothing.
  */
 function s3sp_crumb_override_css( $s ) {
+	$n    = '.s3sp.s3sp .s3sp-breadcrumbs';
+	$css  = '';
 	$size = s3sp_clean_size( isset( $s['crumb_size'] ) ? $s['crumb_size'] : '' );
-	if ( '' === $size ) {
+	if ( '' !== $size ) {
+		$css .= $n . ',' . $n . ' ol,' . $n . ' li,' . $n . ' a,' . $n . ' span{font-size:' . $size . 'px !important}';
+	}
+	// Custom divider: the character replaces the double-arrow mask. It is written as CSS unicode escapes
+	// (digits and letters only), so nothing typed on the settings page can break out of the CSS string.
+	$esc = s3sp_sep_css_escape( isset( $s['crumb_sep'] ) ? $s['crumb_sep'] : '' );
+	if ( '' !== $esc ) {
+		$css .= $n . ' li + li::before{content:"' . $esc . '";width:auto;height:auto;background:none;-webkit-mask:none;mask:none;margin:0 .6em;opacity:.7;line-height:1}';
+	}
+	return $css;
+}
+
+/**
+ * Clean the divider character: plain text, no tags, trimmed, at most 3 characters. Blank = double arrow.
+ */
+function s3sp_clean_sep( $v ) {
+	$v = trim( sanitize_text_field( (string) $v ) );
+	if ( '' === $v ) {
 		return '';
 	}
-	$n = '.s3sp.s3sp .s3sp-breadcrumbs';
-	return $n . ',' . $n . ' ol,' . $n . ' li,' . $n . ' a,' . $n . ' span{font-size:' . $size . 'px !important}';
+	$chars = preg_split( '//u', $v, -1, PREG_SPLIT_NO_EMPTY );
+	if ( ! is_array( $chars ) ) {
+		return '';
+	}
+	return implode( '', array_slice( $chars, 0, 3 ) );
+}
+
+/**
+ * The divider as a CSS content value made only of unicode escapes, e.g. "/" becomes \2f .
+ */
+function s3sp_sep_css_escape( $v ) {
+	$v = s3sp_clean_sep( $v );
+	if ( '' === $v ) {
+		return '';
+	}
+	$out = '';
+	foreach ( preg_split( '//u', $v, -1, PREG_SPLIT_NO_EMPTY ) as $ch ) {
+		$cp = function_exists( 'mb_ord' ) ? mb_ord( $ch, 'UTF-8' ) : 0;
+		if ( $cp < 32 ) {
+			continue;
+		}
+		$out .= '\\' . dechex( $cp ) . ' ';
+	}
+	return $out;
 }
 
 /**

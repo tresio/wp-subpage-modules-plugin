@@ -26,7 +26,7 @@ function s3sp_text_block( $a, $content, $tag, $opts = array() ) {
 	$html  = s3sp_eyebrow( isset( $a['eyebrow'] ) ? $a['eyebrow'] : '' );
 	$html .= s3sp_heading( isset( $a['heading'] ) ? $a['heading'] : '', isset( $a['heading_level'] ) ? $a['heading_level'] : 'h2' );
 	if ( ! empty( $a['subheading'] ) ) {
-		$html .= '<div class="s3sp-subheading nectar-inherit-h5">' . s3sp_text( $a['subheading'] ) . '</div>';
+		$html .= '<p class="s3sp-subheading">' . s3sp_text( $a['subheading'] ) . '</p>';
 	}
 	if ( empty( $opts['no_content'] ) ) {
 		$html .= '<div class="s3sp-richtext">' . s3sp_content( $content, $tag ) . '</div>';
@@ -40,8 +40,7 @@ function s3sp_text_block( $a, $content, $tag, $opts = array() ) {
 /**
  * Media for the image side of a split layout: image, or inline video.
  */
-function s3sp_split_media( $a, $sizes = '' ) {
-	$sizes = '' !== $sizes ? $sizes : s3sp_cover_sizes( 960 );
+function s3sp_split_media( $a, $sizes = '(min-width:690px) 50vw, 100vw' ) {
 	$type = isset( $a['media_type'] ) ? $a['media_type'] : 'image';
 	$url  = ! empty( $a['video_url'] ) ? $a['video_url'] : '';
 	$img  = s3sp_image_html( $a['image'], '', 's3sp-media__img', 'full', $sizes );
@@ -71,9 +70,6 @@ function s3sp_render_hero( $atts, $content = '' ) {
 	$layout = s3sp_pick( $a['layout'], array( 'text_left', 'image_left', 'full' ), 'text_left' );
 	$mob    = s3sp_pick( $a['mobile_order'], array( 'image', 'text' ), 'image' );
 	$minh   = s3sp_pick( $a['min_height'], array( 'auto', 's', 'm', 'l' ), 'm' );
-	$positions = array( 'center center', 'center top', 'center bottom', 'left top', 'left center', 'left bottom', 'right top', 'right center', 'right bottom' );
-	$pos       = s3sp_pick( $a['image_position'], $positions, 'center center' );
-	$bg_pos    = s3sp_pick( $a['bg_position'], $positions, 'center center' );
 
 	// Full width: its own image (with adjustable overlay) takes over from the Section background.
 	$ha = $a;
@@ -97,9 +93,18 @@ function s3sp_render_hero( $atts, $content = '' ) {
 		$col_scheme = s3sp_section_scheme( $ha );
 	}
 
-	$text  = '<div class="s3sp-hero__text-inner">';
+	// Breadcrumbs sit below the H1 unless the brand settings put them above it (crumbs, H1, body copy).
+	$bs     = s3sp_get_settings();
+	$above  = isset( $bs['crumb_above'] ) && 'yes' === $bs['crumb_above'];
+	$crumbs = s3sp_breadcrumbs_html( $a['crumbs_mode'], s3sp_group( $a['crumbs'] ) );
+	$text   = '<div class="s3sp-hero__text-inner' . ( $above && '' !== $crumbs ? ' s3sp-hero__text-inner--crumbs-top' : '' ) . '">';
+	if ( $above ) {
+		$text .= $crumbs;
+	}
 	$text .= s3sp_heading( $a['h1'], 'h1' );
-	$text .= s3sp_breadcrumbs_html( $a['crumbs_mode'], s3sp_group( $a['crumbs'] ) );
+	if ( ! $above ) {
+		$text .= $crumbs;
+	}
 	$text .= '<div class="s3sp-richtext">' . s3sp_content( $content, 's3sp_hero' ) . '</div>';
 	$text .= s3sp_buttons( $a );
 	$text .= '</div>';
@@ -109,7 +114,7 @@ function s3sp_render_hero( $atts, $content = '' ) {
 		'hero',
 		array(
 			'nopad' => true,
-			'class' => 's3sp-hero--' . $layout . ' s3sp-hero--h-' . $minh . ' s3sp--mob-' . $mob . ' s3sp-hero--pos-' . str_replace( ' ', '-', $pos ) . ' s3sp-hero--bgpos-' . str_replace( ' ', '-', $bg_pos ),
+			'class' => 's3sp-hero--' . $layout . ' s3sp-hero--h-' . $minh . ' s3sp--mob-' . $mob,
 		)
 	);
 
@@ -117,8 +122,7 @@ function s3sp_render_hero( $atts, $content = '' ) {
 		$html .= '<div class="s3sp__inner s3sp-hero__full">' . $text . '</div>';
 	} else {
 		$style = '' !== $col_color ? ' style="background-color:' . esc_attr( $col_color ) . '"' : '';
-		$widths = array( 's' => 510, 'm' => 720, 'l' => 960, 'auto' => 720 );
-		$media  = s3sp_image_html( $a['image'], '', 's3sp-media__img', 'full', s3sp_cover_sizes( $widths[ $minh ] ) );
+		$media = s3sp_image_html( $a['image'], '', 's3sp-media__img', 'full', '(min-width:690px) 50vw, 100vw' );
 		$html .= '<div class="s3sp-hero__grid">';
 		$html .= '<div class="s3sp-hero__text s3sp--text-' . $col_scheme . '"' . $style . '>';
 		if ( '' !== $col_img ) {
@@ -201,6 +205,28 @@ function s3sp_render_two_col_image( $atts, $content = '' ) {
 add_shortcode( 's3sp_two_col_image', 's3sp_render_two_col_image' );
 
 /* ------------------------------------------------------------------ */
+/* 4b. Two Columns with Video (lightbox)                               */
+/* ------------------------------------------------------------------ */
+
+function s3sp_render_two_col_video( $atts, $content = '' ) {
+	$a     = s3sp_atts( 's3sp_two_col_video', $atts );
+	$pos   = s3sp_pick( $a['video_position'], array( 'left', 'right' ), 'left' );
+	$style = s3sp_pick( $a['image_style'], array( 'edge', 'squared', 'rounded', 'framed' ), 'edge' );
+	$mob   = s3sp_pick( $a['mobile_order'], array( 'image', 'text' ), 'image' );
+	$edge  = ( 'edge' === $style );
+
+	$grid  = '<div class="s3sp-split s3sp-split--' . $pos . ' s3sp-split--' . $style . ' s3sp-split--video">';
+	$grid .= '<div class="s3sp-split__media">' . s3sp_video_trigger( $a['video_url'], $a['image'], $a['heading'], 's3sp-vid--fill', 'full', '(min-width:690px) 50vw, 100vw' ) . '</div>';
+	$grid .= '<div class="s3sp-split__text"><div class="s3sp-split__text-inner">' . s3sp_text_block( $a, $content, 's3sp_two_col_video' ) . '</div></div>';
+	$grid .= '</div>';
+
+	$html  = s3sp_section_open( $a, 'two-col-video', array( 'nopad' => $edge, 'class' => 's3sp--mob-' . $mob ) );
+	$html .= $edge ? $grid : '<div class="s3sp__inner">' . $grid . '</div>';
+	return $html . s3sp_section_close();
+}
+add_shortcode( 's3sp_two_col_video', 's3sp_render_two_col_video' );
+
+/* ------------------------------------------------------------------ */
 /* 5. Two Columns, Text Only                                           */
 /* ------------------------------------------------------------------ */
 
@@ -215,7 +241,7 @@ function s3sp_render_two_col_text( $atts, $content = '' ) {
 	$head .= s3sp_eyebrow( $a['eyebrow'] );
 	$head .= s3sp_heading( $a['heading'], $a['heading_level'] );
 	if ( '' !== trim( (string) $a['subheading'] ) ) {
-		$head .= '<div class="s3sp-subheading nectar-inherit-h5">' . s3sp_text( $a['subheading'] ) . '</div>';
+		$head .= '<p class="s3sp-subheading">' . s3sp_text( $a['subheading'] ) . '</p>';
 	}
 	$head .= '</div>';
 
@@ -270,7 +296,7 @@ function s3sp_render_three_col_text( $atts, $content = '' ) {
 	$head .= s3sp_eyebrow( $a['eyebrow'] );
 	$head .= s3sp_heading( $a['heading'], $a['heading_level'] );
 	if ( '' !== trim( (string) $a['subheading'] ) ) {
-		$head .= '<div class="s3sp-subheading nectar-inherit-h5">' . s3sp_text( $a['subheading'] ) . '</div>';
+		$head .= '<p class="s3sp-subheading">' . s3sp_text( $a['subheading'] ) . '</p>';
 	}
 	$head .= '</div>';
 
@@ -385,7 +411,7 @@ function s3sp_render_tabs( $atts, $content = '' ) {
 		$slug  = '' !== $slug ? $slug : 'tab-' . ( $i + 1 );
 		$on    = ( $i + 1 === $default );
 
-		$nav .= '<button type="button" role="tab" class="s3sp-tabs__tab nectar-inherit-h6' . ( $on ? ' is-active' : '' ) . '" id="tabbtn-' . esc_attr( $slug ) . '" aria-controls="tab-' . esc_attr( $slug ) . '" aria-selected="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</button>';
+		$nav .= '<button type="button" role="tab" class="s3sp-tabs__tab' . ( $on ? ' is-active' : '' ) . '" id="tabbtn-' . esc_attr( $slug ) . '" aria-controls="tab-' . esc_attr( $slug ) . '" aria-selected="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</button>';
 
 		$title = '' !== trim( $ta['panel_title'] ) ? esc_html( $ta['panel_title'] ) : '';
 		$link  = s3sp_link_parts( $ta['title_link'] );
@@ -480,7 +506,7 @@ function s3sp_price_html( $price, $suffix, $show_currency ) {
 	$sym = ( 'yes' === $show_currency && preg_match( '/^[0-9]/', $price ) ) ? $s['currency'] : '';
 	$out = esc_html( $sym . $price );
 	if ( '' !== trim( (string) $suffix ) ) {
-		$out .= '<span class="s3sp-prow__suffix nectar-inherit-h6">' . esc_html( $suffix ) . '</span>';
+		$out .= '<span class="s3sp-prow__suffix">' . esc_html( $suffix ) . '</span>';
 	}
 	return $out;
 }
@@ -507,7 +533,7 @@ function s3sp_render_pricing( $atts, $content = '' ) {
 		$slug  = '' !== $slug ? $slug : 'tab-' . ( $i + 1 );
 		$on    = ( 0 === $i );
 
-		$nav .= '<button type="button" role="tab" class="s3sp-tabs__tab nectar-inherit-h6' . ( $on ? ' is-active' : '' ) . '" id="tabbtn-' . esc_attr( $slug ) . '" aria-controls="tab-' . esc_attr( $slug ) . '" aria-selected="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</button>';
+		$nav .= '<button type="button" role="tab" class="s3sp-tabs__tab' . ( $on ? ' is-active' : '' ) . '" id="tabbtn-' . esc_attr( $slug ) . '" aria-controls="tab-' . esc_attr( $slug ) . '" aria-selected="' . ( $on ? 'true' : 'false' ) . '" data-s3sp-tab="' . esc_attr( $slug ) . '">' . esc_html( $label ) . '</button>';
 
 		$body = '';
 		if ( '' !== trim( (string) $ta['heading'] ) ) {
@@ -535,16 +561,16 @@ function s3sp_render_pricing( $atts, $content = '' ) {
 				}
 				$body .= '</div>';
 				if ( '' !== s3sp_row( $row, 'note', '' ) ) {
-					$body .= '<span class="s3sp-prow__note nectar-inherit-h6">' . esc_html( s3sp_row( $row, 'note', '' ) ) . '</span>';
+					$body .= '<span class="s3sp-prow__note">' . esc_html( s3sp_row( $row, 'note', '' ) ) . '</span>';
 				}
 				if ( '' !== s3sp_row( $row, 'desc', '' ) ) {
-					$body .= '<div class="s3sp-prow__desc nectar-inherit-h6">' . esc_html( s3sp_row( $row, 'desc', '' ) ) . '</div>';
+					$body .= '<p class="s3sp-prow__desc">' . esc_html( s3sp_row( $row, 'desc', '' ) ) . '</p>';
 				}
 				$body .= '</li>';
 			}
 			$body .= '</ul>';
 			if ( '' !== trim( (string) $ga['footnote'] ) ) {
-				$body .= '<div class="s3sp-pgroup__foot nectar-inherit-h6">' . s3sp_text( $ga['footnote'] ) . '</div>';
+				$body .= '<p class="s3sp-pgroup__foot">' . s3sp_text( $ga['footnote'] ) . '</p>';
 			}
 			$body .= '</div>';
 		}
@@ -581,7 +607,7 @@ function s3sp_render_boxes( $atts, $content = '' ) {
 	$cols  = s3sp_pick( $a['columns'], array( '2', '3' ), '3' );
 	$style = s3sp_pick( $a['box_style'], array( 'filled', 'outlined', 'shadow' ), 'filled' );
 	$align = s3sp_pick( $a['alignment'], array( 'center', 'left' ), 'center' );
-	$rows  = array_slice( s3sp_group( $a['boxes'] ), 0, 6 );
+	$rows  = array_slice( s3sp_group( $a['boxes'] ), 0, 8 );
 
 	$corners = s3sp_pick( $a['corners'], array( 'squared', 'rounded' ), 'squared' );
 
@@ -596,7 +622,7 @@ function s3sp_render_boxes( $atts, $content = '' ) {
 	$inner = s3sp_eyebrow( $a['eyebrow'] );
 	$inner .= s3sp_heading( $a['heading'], $a['heading_level'] );
 	if ( '' !== trim( (string) $a['subheader'] ) ) {
-		$inner .= '<div class="s3sp-subheading nectar-inherit-h5">' . s3sp_text( $a['subheader'] ) . '</div>';
+		$inner .= '<p class="s3sp-subheading">' . s3sp_text( $a['subheader'] ) . '</p>';
 	}
 	$intro = s3sp_content( $content, 's3sp_boxes', true );
 	if ( '' !== trim( wp_strip_all_tags( $intro ) ) ) {
@@ -682,11 +708,11 @@ function s3sp_render_quote( $atts, $content = '' ) {
 		if ( 'yes' === $a['show_stars'] ) {
 			$card .= s3sp_stars_html( s3sp_row( $q, 'rating', '' ) );
 		}
-		$card .= '<blockquote><div class="s3sp-quote-card__text nectar-inherit-h4"><em>' . s3sp_text( $text ) . '</em></div></blockquote>';
+		$card .= '<blockquote><p>' . s3sp_text( $text ) . '</p></blockquote>';
 		$name  = s3sp_row( $q, 'name', '' );
 		$role  = s3sp_row( $q, 'role', '' );
 		if ( '' !== $name || '' !== $role ) {
-			$card .= '<figcaption class="nectar-inherit-h6">' . ( '' !== $name ? '<strong>' . esc_html( $name ) . '</strong>' : '' ) . ( '' !== $role ? '<span>' . esc_html( $role ) . '</span>' : '' ) . '</figcaption>';
+			$card .= '<figcaption>' . ( '' !== $name ? '<strong>' . esc_html( $name ) . '</strong>' : '' ) . ( '' !== $role ? '<span>' . esc_html( $role ) . '</span>' : '' ) . '</figcaption>';
 		}
 		$card .= '</figure>';
 		$cards .= 'slider' === $mode ? '<div class="s3sp-slider__slide">' . $card . '</div>' : $card;
@@ -754,8 +780,8 @@ function s3sp_case_media( $row, $with_labels = true ) {
 	$before = s3sp_image_html( s3sp_row( $row, 'image', '' ), '', 's3sp-ba__img', 'large', '(min-width:1000px) 40vw, 90vw' );
 	$after  = s3sp_image_html( s3sp_row( $row, 'image_after', '' ), '', 's3sp-ba__img', 'large', '(min-width:1000px) 20vw, 45vw' );
 	if ( $before && $after ) {
-		$b = $with_labels ? '<figcaption class="nectar-inherit-h6">Before</figcaption>' : '';
-		$f = $with_labels ? '<figcaption class="nectar-inherit-h6">After</figcaption>' : '';
+		$b = $with_labels ? '<figcaption>Before</figcaption>' : '';
+		$f = $with_labels ? '<figcaption>After</figcaption>' : '';
 		return '<div class="s3sp-ba__pair"><figure>' . $before . $b . '</figure><figure>' . $after . $f . '</figure></div>';
 	}
 	return '<div class="s3sp-ba__single">' . ( $before ? $before : $after ) . '</div>';
@@ -780,7 +806,7 @@ function s3sp_render_ba_slider( $atts, $content = '' ) {
 				$text .= '<h3 class="s3sp-heading s3sp-heading--h3 s3sp-ba__label">' . s3sp_text( $label ) . '</h3>';
 			}
 			if ( '' !== $prov ) {
-				$text .= '<div class="s3sp-ba__provider nectar-inherit-h6">' . s3sp_text( $prov ) . '</div>';
+				$text .= '<p class="s3sp-ba__provider">' . s3sp_text( $prov ) . '</p>';
 			}
 			if ( '' !== $desc ) {
 				$text .= '<p class="s3sp-ba__desc">' . s3sp_text( $desc ) . '</p>';
@@ -792,19 +818,19 @@ function s3sp_render_ba_slider( $atts, $content = '' ) {
 		} else {
 			$cap = '';
 			if ( '' !== $label ) {
-				$cap .= '<span class="s3sp-ba__label-sm nectar-inherit-h6">' . s3sp_text( $label ) . '</span>';
+				$cap .= '<span class="s3sp-ba__label-sm">' . s3sp_text( $label ) . '</span>';
 			}
 			if ( '' !== $desc ) {
 				$cap .= '<span class="s3sp-ba__cap">' . s3sp_text( $desc ) . '</span>';
 			}
-			$inner = '<figure class="s3sp-ba__case s3sp-ba__case--stack">' . $media . ( '' !== $cap ? '<figcaption class="s3sp-ba__caption nectar-inherit-h6">' . $cap . '</figcaption>' : '' ) . '</figure>';
+			$inner = '<figure class="s3sp-ba__case s3sp-ba__case--stack">' . $media . ( '' !== $cap ? '<figcaption class="s3sp-ba__caption">' . $cap . '</figcaption>' : '' ) . '</figure>';
 		}
 		$slides .= '<div class="s3sp-slider__slide">' . $inner . '</div>';
 	}
 
 	$head  = '<div class="s3sp-header s3sp-header--center">' . s3sp_heading( $a['heading'], $a['heading_level'] );
 	if ( '' !== trim( (string) $a['disclaimer'] ) ) {
-		$head .= '<div class="s3sp-disclaimer nectar-inherit-h6">' . s3sp_text( $a['disclaimer'] ) . '</div>';
+		$head .= '<p class="s3sp-disclaimer">' . s3sp_text( $a['disclaimer'] ) . '</p>';
 	}
 	$head .= '</div>';
 
@@ -815,3 +841,65 @@ function s3sp_render_ba_slider( $atts, $content = '' ) {
 	return $html . s3sp_section_close();
 }
 add_shortcode( 's3sp_ba_slider', 's3sp_render_ba_slider' );
+
+/* ------------------------------------------------------------------ */
+/* 19. Video Slider (lightbox videos)                                  */
+/* ------------------------------------------------------------------ */
+
+function s3sp_render_video_slider( $atts, $content = '' ) {
+	$a      = s3sp_atts( 's3sp_video_slider', $atts );
+	$layout = s3sp_pick( $a['layout'], array( 'one', 'two', 'three', 'detail' ), 'one' );
+	$rows   = s3sp_group( $a['videos'] );
+	$sizes  = array(
+		'one'    => '(min-width:1000px) 800px, 92vw',
+		'two'    => '(min-width:690px) 45vw, 92vw',
+		'three'  => '(min-width:1000px) 30vw, (min-width:690px) 45vw, 92vw',
+		'detail' => '(min-width:1000px) 55vw, 92vw',
+	);
+
+	$slides = '';
+	foreach ( $rows as $row ) {
+		$title = s3sp_row( $row, 'title', '' );
+		$desc  = s3sp_row( $row, 'desc', '' );
+		$link  = s3sp_link_parts( s3sp_row( $row, 'link', '' ) );
+		$media = '<div class="s3sp-ba__media s3sp-vs__media">' . s3sp_video_trigger( s3sp_row( $row, 'video_url', '' ), s3sp_row( $row, 'image', '' ), $title, 's3sp-vid--ratio', 'large', $sizes[ $layout ] ) . '</div>';
+
+		if ( 'detail' === $layout ) {
+			$text = '';
+			if ( '' !== $title ) {
+				$text .= '<h3 class="s3sp-heading s3sp-heading--h3 s3sp-ba__label">' . s3sp_text( $title ) . '</h3>';
+			}
+			if ( '' !== $desc ) {
+				$text .= '<p class="s3sp-ba__desc">' . s3sp_text( $desc ) . '</p>';
+			}
+			if ( '' !== $link['url'] ) {
+				$text .= '<a class="s3sp-readmore" href="' . esc_url( $link['url'] ) . '"' . ( $link['target'] ? ' target="' . esc_attr( trim( $link['target'] ) ) . '"' : '' ) . '>' . esc_html( $link['title'] ? $link['title'] : 'Read More' ) . '</a>';
+			}
+			$inner = '<div class="s3sp-ba__case s3sp-vs__case">' . $media . '<div class="s3sp-ba__info">' . $text . '</div></div>';
+		} else {
+			$cap = '';
+			if ( '' !== $title ) {
+				$cap .= '<span class="s3sp-ba__label-sm">' . s3sp_text( $title ) . '</span>';
+			}
+			if ( '' !== $desc ) {
+				$cap .= '<span class="s3sp-ba__cap">' . s3sp_text( $desc ) . '</span>';
+			}
+			$inner = '<figure class="s3sp-ba__case s3sp-ba__case--stack s3sp-vs__case">' . $media . ( '' !== $cap ? '<figcaption class="s3sp-ba__caption">' . $cap . '</figcaption>' : '' ) . '</figure>';
+		}
+		$slides .= '<div class="s3sp-slider__slide">' . $inner . '</div>';
+	}
+
+	$head  = s3sp_heading( $a['heading'], $a['heading_level'] );
+	$intro = s3sp_content( $content, 's3sp_video_slider', true );
+	if ( '' !== trim( wp_strip_all_tags( $intro ) ) ) {
+		$head .= '<div class="s3sp-richtext">' . $intro . '</div>';
+	}
+	$head = '' === $head ? '' : '<div class="s3sp-header s3sp-header--center">' . $head . '</div>';
+
+	$slider = '<div class="s3sp-slider s3sp-vs s3sp-vs--' . $layout . '" data-s3sp-slider data-layout="' . esc_attr( $layout ) . '" data-autoplay="' . ( 'yes' === $a['autoplay'] ? '1' : '0' ) . '" data-speed="6000" data-loop="' . ( 'yes' === $a['loop'] ? '1' : '0' ) . '" data-dots="0" data-arrows="' . ( 'yes' === $a['arrows'] ? '1' : '0' ) . '"><div class="s3sp-slider__viewport"><div class="s3sp-slider__track">' . $slides . '</div></div></div>';
+
+	$html  = s3sp_section_open( $a, 'video-slider' );
+	$html .= '<div class="s3sp__inner">' . $head . $slider . s3sp_buttons( $a, 's3sp-buttons--center' ) . '</div>';
+	return $html . s3sp_section_close();
+}
+add_shortcode( 's3sp_video_slider', 's3sp_render_video_slider' );

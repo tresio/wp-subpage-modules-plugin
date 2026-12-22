@@ -24,6 +24,8 @@ function s3sp_settings_defaults() {
 		'crumb_size'    => '',
 		'crumb_text'    => '#1f3a4d',
 		'crumb_hover'   => '#b08d57',
+		'crumb_above'   => 'no',
+		'crumb_sep'     => '',
 		'btn_shape'     => 'rounded',
 		'btn_filled_bg' => '#b08d57',
 		'btn_filled_text' => '#ffffff',
@@ -353,7 +355,7 @@ function s3sp_heading( $text, $level = 'h2', $class = '' ) {
 
 function s3sp_eyebrow( $text ) {
 	$text = trim( (string) $text );
-	return '' === $text ? '' : '<div class="s3sp-eyebrow nectar-inherit-h6">' . s3sp_text( $text ) . '</div>';
+	return '' === $text ? '' : '<p class="s3sp-eyebrow">' . s3sp_text( $text ) . '</p>';
 }
 
 function s3sp_link_parts( $value ) {
@@ -420,7 +422,7 @@ function s3sp_button( $url, $label = '', $style = 'filled', $new_tab = 'no', $fa
 	$blank = ( 'yes' === $new_tab ) || ( false !== strpos( $link['target'], '_blank' ) );
 	$attrs = $blank ? ' target="_blank" rel="noopener"' : '';
 	return sprintf(
-		'<a class="s3sp-btn nectar-inherit-h6 s3sp-btn--%1$s %2$s" href="%3$s"%4$s>%5$s</a>',
+		'<a class="s3sp-btn s3sp-btn--%1$s %2$s" href="%3$s"%4$s>%5$s</a>',
 		esc_attr( str_replace( '_', '-', $style ) ),
 		esc_attr( $extra_class ),
 		esc_url( $link['url'] ),
@@ -481,14 +483,6 @@ function s3sp_image_html( $attach_id, $alt = '', $class = '', $size = 'full', $s
 	}
 	$html = wp_get_attachment_image( (int) $attach_id, $size, false, $attrs );
 	return $html ? $html : '';
-}
-
-/**
- * sizes attribute for a photo cropped to fill its box (3:2 photos assumed). $desktop_px is the
- * photo width needed to cover the box height when the photo sits beside the text.
- */
-function s3sp_cover_sizes( $desktop_px ) {
-	return '(min-width:1000px) max(50vw, ' . (int) $desktop_px . 'px), (min-width:690px) 100vw, 113vw';
 }
 
 function s3sp_image_url( $attach_id ) {
@@ -733,4 +727,110 @@ function s3sp_sc( $tag, $over = array(), $content = null ) {
 		$content = $d['content'];
 	}
 	return $out . $content . '[/' . $tag . ']';
+}
+
+/* ------------------------------------------------------------------ */
+/* Video lightbox                                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Turn a pasted video address into what the lightbox needs. Understands YouTube (watch, youtu.be,
+ * shorts, live, embed), Vimeo (including unlisted links with a hash) and direct MP4/WebM files.
+ * Returns array( type, id, embed, watch, thumb ) or an empty array when the address is not a video.
+ */
+function s3sp_video_embed( $url ) {
+	$url = trim( (string) $url );
+	if ( '' === $url ) {
+		return array();
+	}
+	if ( 0 === strpos( $url, '//' ) ) {
+		$url = 'https:' . $url;
+	}
+	if ( ! preg_match( '#^https?://#i', $url ) ) {
+		$url = 'https://' . $url;
+	}
+	$parts = wp_parse_url( $url );
+	if ( empty( $parts['host'] ) ) {
+		return array();
+	}
+	$host = strtolower( preg_replace( '/^(www\.|m\.)/', '', $parts['host'] ) );
+	$path = isset( $parts['path'] ) ? $parts['path'] : '';
+	$q    = array();
+	if ( ! empty( $parts['query'] ) ) {
+		parse_str( $parts['query'], $q );
+	}
+
+	// YouTube.
+	$yt = '';
+	if ( 'youtu.be' === $host && preg_match( '#^/([A-Za-z0-9_-]{11})#', $path, $m ) ) {
+		$yt = $m[1];
+	} elseif ( in_array( $host, array( 'youtube.com', 'youtube-nocookie.com', 'music.youtube.com' ), true ) ) {
+		if ( isset( $q['v'] ) && preg_match( '/^[A-Za-z0-9_-]{11}$/', (string) $q['v'] ) ) {
+			$yt = $q['v'];
+		} elseif ( preg_match( '#^/(?:embed|shorts|live|v)/([A-Za-z0-9_-]{11})#', $path, $m ) ) {
+			$yt = $m[1];
+		}
+	}
+	if ( '' !== $yt ) {
+		$start = 0;
+		$t     = isset( $q['t'] ) ? (string) $q['t'] : ( isset( $q['start'] ) ? (string) $q['start'] : '' );
+		if ( preg_match( '/^(\d+)s?$/', $t, $m ) ) {
+			$start = (int) $m[1];
+		} elseif ( preg_match( '/^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/', $t, $m ) && '' !== $t ) {
+			$start = ( (int) $m[1] ) * 3600 + ( isset( $m[2] ) ? (int) $m[2] : 0 ) * 60 + ( isset( $m[3] ) ? (int) $m[3] : 0 );
+		}
+		return array(
+			'type'  => 'youtube',
+			'id'    => $yt,
+			'embed' => 'https://www.youtube-nocookie.com/embed/' . $yt . '?autoplay=1&rel=0&playsinline=1' . ( $start > 0 ? '&start=' . $start : '' ),
+			'watch' => 'https://www.youtube.com/watch?v=' . $yt . ( $start > 0 ? '&t=' . $start . 's' : '' ),
+			'thumb' => 'https://i.ytimg.com/vi/' . $yt . '/hqdefault.jpg',
+		);
+	}
+
+	// Vimeo.
+	if ( in_array( $host, array( 'vimeo.com', 'player.vimeo.com' ), true ) && preg_match( '#^/(?:video/)?(\d{6,12})(?:/([a-f0-9]{6,12}))?#i', $path, $m ) ) {
+		$hash = ! empty( $m[2] ) ? $m[2] : ( isset( $q['h'] ) && preg_match( '/^[a-f0-9]{6,12}$/i', (string) $q['h'] ) ? $q['h'] : '' );
+		return array(
+			'type'  => 'vimeo',
+			'id'    => $m[1],
+			'embed' => 'https://player.vimeo.com/video/' . $m[1] . '?autoplay=1' . ( '' !== $hash ? '&h=' . $hash : '' ),
+			'watch' => 'https://vimeo.com/' . $m[1] . ( '' !== $hash ? '/' . $hash : '' ),
+			'thumb' => '',
+		);
+	}
+
+	// A direct video file.
+	if ( preg_match( '#\.(mp4|webm|m4v|mov)$#i', $path ) ) {
+		return array(
+			'type'  => 'file',
+			'id'    => '',
+			'embed' => esc_url_raw( $url ),
+			'watch' => esc_url_raw( $url ),
+			'thumb' => '',
+		);
+	}
+	return array();
+}
+
+/**
+ * The clickable video poster: a thumbnail with a play button. Clicking opens the lightbox (set up in
+ * the plugin's script); without JavaScript the link simply opens the video in a new tab. A blank or
+ * unreadable address prints a quiet placeholder so the module still lays out while it is being built.
+ *
+ * $thumb_id is a Media Library image. Blank uses the YouTube thumbnail when there is one.
+ */
+function s3sp_video_trigger( $url, $thumb_id = '', $title = '', $class = '', $size = 'large', $sizes = '' ) {
+	$v   = s3sp_video_embed( $url );
+	$img = s3sp_image_html( $thumb_id, '', 's3sp-media__img', $size, $sizes );
+	if ( '' === $img && ! empty( $v['thumb'] ) ) {
+		$img = '<img class="s3sp-media__img" src="' . esc_url( $v['thumb'] ) . '" alt="" loading="lazy" decoding="async">';
+	}
+	$play  = '<span class="s3sp-vid__play" aria-hidden="true"></span>';
+	$class = trim( 's3sp-vid ' . $class );
+	if ( empty( $v ) ) {
+		return '<span class="' . esc_attr( $class . ' s3sp-vid--empty' ) . '">' . $img . $play . '</span>';
+	}
+	$title = trim( wp_strip_all_tags( (string) $title ) );
+	return '<a class="' . esc_attr( $class ) . '" href="' . esc_url( $v['watch'] ) . '" target="_blank" rel="noopener" data-s3sp-lightbox data-type="' . esc_attr( $v['type'] ) . '" data-embed="' . esc_url( $v['embed'] ) . '" data-title="' . esc_attr( $title ) . '" aria-label="' . esc_attr( 'Play video' . ( '' !== $title ? ': ' . $title : '' ) ) . '" aria-haspopup="dialog">' . $img . $play . '</a>';
 }

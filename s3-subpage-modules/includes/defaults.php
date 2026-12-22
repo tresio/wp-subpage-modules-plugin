@@ -141,8 +141,6 @@ function s3sp_defaults( $tag = '' ) {
 					'pad_top'      => 'none',
 					'pad_bottom'   => 'none',
 					'layout'       => 'text_left',
-					'image_position' => 'center center',
-					'bg_position'    => 'center center',
 					'h1'           => 'Treatment Name',
 					'crumbs_mode'  => 'auto',
 					'crumbs'       => s3sp_group_encode(
@@ -220,6 +218,24 @@ function s3sp_defaults( $tag = '' ) {
 					'video_url'      => '',
 					'video_pause_btn' => 'no',
 					'media_off_mobile' => 'no',
+					'image_style'    => 'edge',
+					'eyebrow'        => '',
+					'heading'        => 'Section Heading Goes Here',
+					'heading_level'  => 'h2',
+					'mobile_order'   => 'image',
+				)
+			),
+			'content' => $para_a . $para_b,
+		);
+
+		$table['s3sp_two_col_video'] = array(
+			'atts'    => array_merge(
+				$c,
+				$btn,
+				array(
+					'video_position' => 'left',
+					'video_url'      => '',
+					'image'          => '',
 					'image_style'    => 'edge',
 					'eyebrow'        => '',
 					'heading'        => 'Section Heading Goes Here',
@@ -507,6 +523,32 @@ function s3sp_defaults( $tag = '' ) {
 					),
 				)
 			),
+		);
+
+		$table['s3sp_video_slider'] = array(
+			'atts'    => array_merge(
+				$c,
+				array(
+					'layout'        => 'one',
+					'heading'       => 'Watch Our Videos',
+					'heading_level' => 'h2',
+					'arrows'        => 'yes',
+					'autoplay'      => 'no',
+					'loop'          => 'yes',
+					'btn1_label'    => '',
+					'btn1_link'     => '',
+					'btn1_new_tab'  => 'no',
+					'btn1_style'    => 'outline',
+					'videos'        => s3sp_group_encode(
+						array(
+							array( 'video_url' => '', 'image' => '', 'title' => 'Video Title', 'desc' => 'A short description of this video.', 'link' => '' ),
+							array( 'video_url' => '', 'image' => '', 'title' => 'Video Title', 'desc' => 'A short description of this video.', 'link' => '' ),
+							array( 'video_url' => '', 'image' => '', 'title' => 'Video Title', 'desc' => 'A short description of this video.', 'link' => '' ),
+						)
+					),
+				)
+			),
+			'content' => '<p>Add one or two short sentences here to introduce the videos, or clear this field to leave it out.</p>',
 		);
 
 		// Every entry carries a 'content' key, empty for self-closing modules.

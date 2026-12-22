@@ -3,7 +3,7 @@ Contributors: Studio 3 Marketing
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.1.35
+Stable tag: 0.1.36
 License: Proprietary, Studio 3 Marketing
 
 Reusable WPBakery modules for service, treatment and pricing subpages on the Salient theme.
@@ -55,10 +55,15 @@ Image-beside-text layouts stack below 1000px. Tabs become an accordion on mobile
 
 == Changelog ==
 
+= 0.1.36 =
+* New module: S3E | Two Columns with Video. Same layout as Two Columns with Image (video left or right, edge to edge, squared, rounded or framed), with an eyebrow, heading (H2 by default), copy and buttons. The video opens in a lightbox.
+* New module: S3E | Video Slider. Modeled on the Before & After Slider, for lightbox videos only: heading, short copy and a list of videos. Layouts: one video centered (default, nothing peeks in from the sides), two side by side, three side by side, or one video with a description (video left, details right). Arrows, autoplay and endless loop options.
+* Video lightbox: YouTube (privacy-friendly embed), Vimeo and direct MP4 links. Closes with the Close button, Escape or a click outside; the page does not scroll behind it. The YouTube thumbnail is used automatically, or upload your own.
+
 = 0.1.35 =
-* Hero: new Image position and Background image position dropdowns (nine positions, Center Center by default).
-* Hero and two column photos now load a file large enough to cover their box, so they are no longer enlarged and soft.
-* Text sizes now follow Salient > Typography: eyebrows, buttons, tab labels and small print use Heading 6, subheadings Heading 5, the featured quote Heading 4 with the Italic font. Quick link numbers and prices use the body size.
+* Boxed Content now shows up to 8 boxes (it stopped at 6, so a 7th or 8th box disappeared).
+* Brand settings > Breadcrumb options: new "Breadcrumb position in the hero" setting. Below the H1 is the default; Above the H1 shows breadcrumbs, then the H1, then the body copy in every Hero module.
+* Brand settings > Breadcrumb options: new "Breadcrumb divider character" field. Blank keeps the double arrow; a character such as / or . replaces it on every breadcrumb on the site.
 
 = 0.1.34 =
 * Breadcrumb font size: the size saved on the settings page now also wins over stray page-level or theme CSS aimed at the breadcrumbs, and the text color covers the whole breadcrumb including the arrows.

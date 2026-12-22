@@ -465,14 +465,6 @@ function s3sp_register_modules() {
 							'dependency' => array( 'element' => 'layout', 'value' => array( 'text_left', 'image_left' ) ),
 						),
 						array(
-							'type'        => 'dropdown',
-							'heading'     => 'Image position',
-							'param_name'  => 'image_position',
-							'value'       => s3sp_opts( array( 'center center' => 'Center Center', 'center top' => 'Center Top', 'center bottom' => 'Center Bottom', 'left top' => 'Left Top', 'left center' => 'Left Center', 'left bottom' => 'Left Bottom', 'right top' => 'Right Top', 'right center' => 'Right Center', 'right bottom' => 'Right Bottom' ) ),
-							'description' => 'Which part of the Image stays in view when it is cropped to fit.',
-							'dependency'  => array( 'element' => 'layout', 'value' => array( 'text_left', 'image_left' ) ),
-						),
-						array(
 							'type'        => 'attach_image',
 							'heading'     => 'Background image (full width)',
 							'param_name'  => 'layout_bg_image',
@@ -517,13 +509,6 @@ function s3sp_register_modules() {
 							'heading'    => 'Background image',
 							'param_name' => 'col_bg_image',
 							'dependency' => array( 'element' => 'col_bg_type', 'value' => array( 'image' ) ),
-						),
-						array(
-							'type'        => 'dropdown',
-							'heading'     => 'Background image position',
-							'param_name'  => 'bg_position',
-							'value'       => s3sp_opts( array( 'center center' => 'Center Center', 'center top' => 'Center Top', 'center bottom' => 'Center Bottom', 'left top' => 'Left Top', 'left center' => 'Left Center', 'left bottom' => 'Left Bottom', 'right top' => 'Right Top', 'right center' => 'Right Center', 'right bottom' => 'Right Bottom' ) ),
-							'description' => 'Applies to the hero background images: full width, text column and Section background.',
 						),
 						array(
 							'type'       => 'dropdown',
@@ -701,6 +686,69 @@ function s3sp_register_modules() {
 		)
 	);
 
+	/* 4b. Two Columns with Video ----------------------------------- */
+	$tag = 's3sp_two_col_video';
+	vc_map(
+		s3sp_element(
+			'S3E | Two Columns with Video',
+			$tag,
+			'Video (opens in a lightbox) beside a heading and copy',
+			array_merge(
+				s3sp_group_params(
+					$tag,
+					'Content',
+					array(
+						s3sp_eyebrow_param(),
+						s3sp_heading_param(),
+						s3sp_level_param( $tag ),
+						s3sp_content_param(),
+					)
+				),
+				s3sp_group_params(
+					$tag,
+					'Video & Layout',
+					array(
+						array(
+							'type'       => 'dropdown',
+							'heading'    => 'Video position',
+							'param_name' => 'video_position',
+							'value'      => s3sp_opts( array( 'left' => 'Video left, text right', 'right' => 'Video right, text left' ) ),
+						),
+						array(
+							'type'        => 'textfield',
+							'heading'     => 'Video URL',
+							'param_name'  => 'video_url',
+							'admin_label' => true,
+							'description' => 'Paste a YouTube link (or Vimeo, or a direct MP4 link). The video opens in a lightbox when the thumbnail is clicked.',
+						),
+						array(
+							'type'        => 'attach_image',
+							'heading'     => 'Thumbnail image (optional)',
+							'param_name'  => 'image',
+							'description' => 'Leave empty to use the video\'s own YouTube thumbnail. Vimeo and MP4 videos need a thumbnail uploaded here.',
+						),
+						array(
+							'type'        => 'dropdown',
+							'heading'     => 'Video style',
+							'param_name'  => 'image_style',
+							'value'       => s3sp_opts( array( 'edge' => 'Edge to edge', 'squared' => 'Squared corners', 'rounded' => 'Rounded corners', 'framed' => 'Framed' ) ),
+							'description' => 'Edge to edge ignores the Space above and below settings. Squared corners sits inside the content width with no frame.',
+						),
+						array(
+							'type'        => 'dropdown',
+							'heading'     => 'Order on mobile',
+							'param_name'  => 'mobile_order',
+							'value'       => s3sp_opts( array( 'image' => 'Video first', 'text' => 'Text first' ) ),
+							'description' => 'Which half stacks on top on phones.',
+						),
+					)
+				),
+				s3sp_button_params( $tag ),
+				s3sp_section_params( $tag )
+			)
+		)
+	);
+
 	/* 5. Two Columns, Text Only ------------------------------------ */
 	$tag = 's3sp_two_col_text';
 	vc_map(
@@ -866,6 +914,68 @@ function s3sp_register_modules() {
 					$tag,
 					'Buttons',
 					s3sp_one_button_params( 'btn1', 'Bottom button', '', 'For example /gallery/. Suggested label: See More Before & Afters' )
+				),
+				s3sp_section_params( $tag )
+			)
+		)
+	);
+
+	/* 6b. Video Slider -------------------------------------------- */
+	$tag = 's3sp_video_slider';
+	vc_map(
+		s3sp_element(
+			'S3E | Video Slider',
+			$tag,
+			'Lightbox videos in one to three columns, or one with a description',
+			array_merge(
+				s3sp_group_params(
+					$tag,
+					'Content',
+					array(
+						s3sp_heading_param(),
+						s3sp_level_param( $tag ),
+						s3sp_content_param( 'Short copy (optional)' ),
+						array(
+							'type'       => 'param_group',
+							'heading'    => 'Videos (duplicate a row to add a video)',
+							'param_name' => 'videos',
+							'params'     => array(
+								array( 'type' => 'textfield', 'heading' => 'Video URL', 'param_name' => 'video_url', 'description' => 'A YouTube link (or Vimeo, or a direct MP4 link). It opens in a lightbox.' ),
+								array( 'type' => 'attach_image', 'heading' => 'Thumbnail image (optional)', 'param_name' => 'image', 'description' => 'Leave empty to use the YouTube thumbnail.' ),
+								array( 'type' => 'textfield', 'heading' => 'Video title', 'param_name' => 'title', 'admin_label' => true ),
+								array( 'type' => 'textarea', 'heading' => 'Description', 'param_name' => 'desc' ),
+								array( 'type' => 'vc_link', 'heading' => 'Link (description layout only)', 'param_name' => 'link' ),
+							),
+						),
+					)
+				),
+				s3sp_group_params(
+					$tag,
+					'Layout & Slider',
+					array(
+						array(
+							'type'        => 'dropdown',
+							'heading'     => 'Layout',
+							'param_name'  => 'layout',
+							'value'       => s3sp_opts(
+								array(
+									'one'    => 'One video, centered',
+									'two'    => 'Two videos side by side',
+									'three'  => 'Three videos side by side',
+									'detail' => 'One video with description (video left, details right)',
+								)
+							),
+							'description' => 'With one video in the list, nothing else shows and there are no arrows. Add more videos and the slider moves between them.',
+						),
+						s3sp_yesno( 'arrows', 'Show arrows' ),
+						s3sp_yesno( 'autoplay', 'Autoplay', 'Moves to the next video on its own. It pauses while a visitor points at or focuses the slider.' ),
+						s3sp_yesno( 'loop', 'Endless loop', 'On: after the last video the slider continues straight into the first, in both directions. Off: it stops at the ends.' ),
+					)
+				),
+				s3sp_group_params(
+					$tag,
+					'Buttons',
+					s3sp_one_button_params( 'btn1', 'Bottom button', '', 'For example /videos/.' )
 				),
 				s3sp_section_params( $tag )
 			)
@@ -1271,7 +1381,7 @@ function s3sp_register_modules() {
 		s3sp_element(
 			'S3E | Boxed Content',
 			$tag,
-			'2 or 3 columns of boxes, up to 6',
+			'2 or 3 columns of boxes, up to 8',
 			array_merge(
 				s3sp_group_params(
 					$tag,
@@ -1284,7 +1394,7 @@ function s3sp_register_modules() {
 						s3sp_content_param( 'Intro (above the boxes)' ),
 						array(
 							'type'        => 'param_group',
-							'heading'     => 'Boxes (duplicate a row to add a box, up to 6)',
+							'heading'     => 'Boxes (duplicate a row to add a box, up to 8)',
 							'param_name'  => 'boxes',
 							'params'      => array_merge(
 								s3sp_icon_params(),
