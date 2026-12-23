@@ -3,7 +3,7 @@ Contributors: Studio 3 Marketing
 Requires at least: 5.8
 Tested up to: 6.6
 Requires PHP: 7.4
-Stable tag: 0.1.36
+Stable tag: 0.1.41
 License: Proprietary, Studio 3 Marketing
 
 Reusable WPBakery modules for service, treatment and pricing subpages on the Salient theme.
@@ -54,6 +54,22 @@ Image-beside-text layouts stack below 1000px. Tabs become an accordion on mobile
 * In WPBakery's front-end editor, items inside Tabbed Services and Services Menu update on save; use the backend editor for live structure.
 
 == Changelog ==
+
+= 0.1.41 =
+* Image Slider: new option "Open images in a lightbox" (off by default). When on, clicking an image opens a larger version over the page, with previous and next buttons, arrow keys and swipe to move through the rest of the images, a position counter, and Escape or the Close button to close it.
+
+= 0.1.40 =
+* The "S3E Subpages | Standard Subpage" template (WPBakery > My Templates) now includes Two Columns with Video (after the second Two Columns with Image), Video Slider and Image Slider (both after the Before & After Slider). The saved template refreshes by itself the next time an admin page loads after the update.
+
+= 0.1.39 =
+* New module: S3E | Image Slider. A title, short copy and a row of images that slide, with the center image flanked by its neighbors that run off the screen edges on large and small desktop. Tablet shows three images and mobile shows one, and the Previous and Next arrows move one image at a time.
+* Image Slider options: pick all images at once, offset every other image (off by default so every image lines up top and bottom), image shape (square, portrait, landscape), squared or rounded corners, arrows on or off, arrow color from the brand button colors (primary, secondary or outline), autoplay and endless loop.
+
+= 0.1.38 =
+* Boxed Content: body copy in a box is now always left aligned, on large desktop, small desktop, tablet and mobile. The icon, title and button still follow the Text alignment setting.
+
+= 0.1.37 =
+* Boxed Content > Layout > Columns: new "Full width columns" option. Each box becomes a full width row, stacked one under the other on every screen size. Good for boxes with a lot of copy.
 
 = 0.1.36 =
 * New module: S3E | Two Columns with Video. Same layout as Two Columns with Image (video left or right, edge to edge, squared, rounded or framed), with an eyebrow, heading (H2 by default), copy and buttons. The video opens in a lightbox.

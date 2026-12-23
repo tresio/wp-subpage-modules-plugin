@@ -604,7 +604,7 @@ add_shortcode( 's3sp_pricing_group', '__return_empty_string' );
 
 function s3sp_render_boxes( $atts, $content = '' ) {
 	$a     = s3sp_atts( 's3sp_boxes', $atts );
-	$cols  = s3sp_pick( $a['columns'], array( '2', '3' ), '3' );
+	$cols  = s3sp_pick( $a['columns'], array( '2', '3', 'full' ), '3' );
 	$style = s3sp_pick( $a['box_style'], array( 'filled', 'outlined', 'shadow' ), 'filled' );
 	$align = s3sp_pick( $a['alignment'], array( 'center', 'left' ), 'center' );
 	$rows  = array_slice( s3sp_group( $a['boxes'] ), 0, 8 );
@@ -903,3 +903,74 @@ function s3sp_render_video_slider( $atts, $content = '' ) {
 	return $html . s3sp_section_close();
 }
 add_shortcode( 's3sp_video_slider', 's3sp_render_video_slider' );
+
+/* ------------------------------------------------------------------ */
+/* Image Slider                                                        */
+/* ------------------------------------------------------------------ */
+
+function s3sp_render_image_slider( $atts, $content = '' ) {
+	$a      = s3sp_atts( 's3sp_image_slider', $atts );
+	$ratio  = s3sp_pick( $a['ratio'], array( 'square', 'portrait', 'landscape' ), 'square' );
+	$corner = s3sp_pick( $a['corners'], array( 'squared', 'rounded' ), 'squared' );
+	$arrow  = s3sp_pick( $a['arrow_color'], array( 'primary', 'secondary', 'outline' ), 'primary' );
+	$offset = 'yes' === $a['offset'];
+	$sizes  = '(min-width:1400px) 26vw, (min-width:690px) 31vw, 92vw';
+
+	$ids = array();
+	foreach ( preg_split( '/[\s,]+/', trim( (string) $a['images'] ) ) as $id ) {
+		if ( '' !== $id && ctype_digit( $id ) && (int) $id > 0 ) {
+			$ids[] = (int) $id;
+		}
+	}
+
+	$zoom   = 'yes' === $a['lightbox'];
+	$total  = 0;
+	$ids    = array_slice( $ids, 0, 40 );
+	foreach ( $ids as $id ) {
+		if ( '' !== s3sp_image_url( $id ) ) {
+			$total++;
+		}
+	}
+	static $group_no = 0;
+	$group_no++;
+
+	$slides = '';
+	$n      = 0;
+	foreach ( $ids as $id ) {
+		$img = s3sp_image_html( $id, '', 's3sp-is__img', 'large', $sizes );
+		if ( '' === $img ) {
+			continue;
+		}
+		if ( $zoom ) {
+			$big = wp_get_attachment_image_url( $id, '2048x2048' );
+			$big = $big ? $big : s3sp_image_url( $id );
+			$alt = function_exists( 'get_post_meta' ) ? trim( wp_strip_all_tags( (string) get_post_meta( $id, '_wp_attachment_image_alt', true ) ) ) : '';
+			if ( '' !== $big ) {
+				$img = '<a class="s3sp-is__zoom" href="' . esc_url( $big ) . '" data-s3sp-lightbox data-type="image" data-embed="' . esc_url( $big ) . '" data-title="' . esc_attr( $alt ) . '" data-group="s3sp-is-' . (int) $group_no . '" data-index="' . (int) $n . '" aria-haspopup="dialog" aria-label="' . esc_attr( 'View larger image ' . ( $n + 1 ) . ' of ' . $total . ( '' !== $alt ? ': ' . $alt : '' ) ) . '">' . $img . '</a>';
+			}
+		}
+		$slides .= '<div class="s3sp-slider__slide s3sp-is__slide' . ( 1 === $n % 2 ? ' s3sp-is__alt' : '' ) . '"><div class="s3sp-is__frame">' . $img . '</div></div>';
+		$n++;
+	}
+	if ( '' === $slides ) {
+		// No images yet: quiet grey frames so the module still lays out while it is being built.
+		for ( $n = 0; $n < 6; $n++ ) {
+			$slides .= '<div class="s3sp-slider__slide s3sp-is__slide' . ( 1 === $n % 2 ? ' s3sp-is__alt' : '' ) . '"><div class="s3sp-is__frame"><span class="s3sp-is__ph" aria-hidden="true"></span></div></div>';
+		}
+	}
+
+	$head  = s3sp_heading( $a['heading'], $a['heading_level'] );
+	$intro = s3sp_content( $content, 's3sp_image_slider', true );
+	if ( '' !== trim( wp_strip_all_tags( $intro ) ) ) {
+		$head .= '<div class="s3sp-richtext">' . $intro . '</div>';
+	}
+	$head = '' === $head ? '' : '<div class="s3sp__inner"><div class="s3sp-header s3sp-header--center">' . $head . '</div></div>';
+
+	$classes = 's3sp-slider s3sp-is s3sp-is--' . $ratio . ' s3sp-is--' . $corner . ' s3sp-is--arrow-' . $arrow . ( $offset ? ' s3sp-is--offset' : '' ) . ( $zoom ? ' s3sp-is--zoom' : '' );
+	$slider  = '<div class="s3sp-is__wrap"><div class="' . $classes . '"' . ( $zoom ? ' data-clone-click="1"' : '' ) . ' data-s3sp-slider data-layout="image" data-autoplay="' . ( 'yes' === $a['autoplay'] ? '1' : '0' ) . '" data-speed="5000" data-loop="' . ( 'yes' === $a['loop'] ? '1' : '0' ) . '" data-dots="0" data-arrows="' . ( 'yes' === $a['arrows'] ? '1' : '0' ) . '"><div class="s3sp-slider__viewport"><div class="s3sp-slider__track">' . $slides . '</div></div></div></div>';
+
+	$html  = s3sp_section_open( $a, 'image-slider' );
+	$html .= $head . $slider;
+	return $html . s3sp_section_close();
+}
+add_shortcode( 's3sp_image_slider', 's3sp_render_image_slider' );

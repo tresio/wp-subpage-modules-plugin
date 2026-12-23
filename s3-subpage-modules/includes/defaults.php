@@ -551,6 +551,26 @@ function s3sp_defaults( $tag = '' ) {
 			'content' => '<p>Add one or two short sentences here to introduce the videos, or clear this field to leave it out.</p>',
 		);
 
+		$table['s3sp_image_slider'] = array(
+			'atts'    => array_merge(
+				$c,
+				array(
+					'heading'       => 'Our Gallery',
+					'heading_level' => 'h2',
+					'images'        => '',
+					'offset'        => 'no',
+					'lightbox'      => 'no',
+					'ratio'         => 'square',
+					'corners'       => 'squared',
+					'arrows'        => 'yes',
+					'arrow_color'   => 'primary',
+					'autoplay'      => 'no',
+					'loop'          => 'yes',
+				)
+			),
+			'content' => '<p>Add one or two short sentences here to introduce the images, or clear this field to leave it out.</p>',
+		);
+
 		// Every entry carries a 'content' key, empty for self-closing modules.
 		foreach ( $table as $key => $entry ) {
 			if ( ! isset( $entry['content'] ) ) {

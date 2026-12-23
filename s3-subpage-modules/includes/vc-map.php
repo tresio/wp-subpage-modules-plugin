@@ -982,6 +982,65 @@ function s3sp_register_modules() {
 		)
 	);
 
+	/* 6c. Image Slider -------------------------------------------- */
+	$tag = 's3sp_image_slider';
+	vc_map(
+		s3sp_element(
+			'S3E | Image Slider',
+			$tag,
+			'A heading, short copy and a row of images that slide',
+			array_merge(
+				s3sp_group_params(
+					$tag,
+					'Content',
+					array(
+						s3sp_heading_param(),
+						s3sp_level_param( $tag ),
+						s3sp_content_param( 'Short copy (optional)' ),
+						array(
+							'type'        => 'attach_images',
+							'heading'     => 'Images',
+							'param_name'  => 'images',
+							'description' => 'Pick all of the images at once. Drag them to change the order. Add at least 5 for the slider to move. The alt text comes from the Media Library.',
+						),
+					)
+				),
+				s3sp_group_params(
+					$tag,
+					'Layout & Slider',
+					array(
+						s3sp_yesno( 'offset', 'Offset every other image', 'Off: every image lines up at the same top and bottom. On: the 2nd, 4th, 6th image and so on sit slightly lower. This only shows from tablet size up, and it stays an even pattern all the way around the loop when there is an even number of images.' ),
+						array(
+							'type'       => 'dropdown',
+							'heading'    => 'Image shape',
+							'param_name' => 'ratio',
+							'value'      => s3sp_opts( array( 'square' => 'Square', 'portrait' => 'Portrait (4:5)', 'landscape' => 'Landscape (3:2)' ) ),
+							'description' => 'Every image is cropped to this shape so they all line up.',
+						),
+						array(
+							'type'       => 'dropdown',
+							'heading'    => 'Corners',
+							'param_name' => 'corners',
+							'value'      => s3sp_opts( array( 'squared' => 'Squared', 'rounded' => 'Rounded' ) ),
+						),
+						s3sp_yesno( 'lightbox', 'Open images in a lightbox', 'Off by default. On: clicking an image opens a larger version over the page, with previous and next buttons to move through the rest of the images. Escape or the Close button closes it.' ),
+						s3sp_yesno( 'arrows', 'Show previous and next arrows' ),
+						array(
+							'type'       => 'dropdown',
+							'heading'    => 'Arrow color',
+							'param_name' => 'arrow_color',
+							'value'      => s3sp_opts( array( 'primary' => 'Primary button color', 'secondary' => 'Secondary button color', 'outline' => 'Outline' ) ),
+							'description' => 'Uses the colors from Settings > S3E Subpages.',
+						),
+						s3sp_yesno( 'autoplay', 'Autoplay', 'Moves to the next image on its own. It pauses while a visitor points at or focuses the slider.' ),
+						s3sp_yesno( 'loop', 'Endless loop', 'On: after the last image the slider continues straight into the first, in both directions. Off: it stops at the ends.' ),
+					)
+				),
+				s3sp_section_params( $tag )
+			)
+		)
+	);
+
 	/* 7. Full Width, Text Only ------------------------------------- */
 	$tag = 's3sp_full_text';
 	vc_map(
@@ -1381,7 +1440,7 @@ function s3sp_register_modules() {
 		s3sp_element(
 			'S3E | Boxed Content',
 			$tag,
-			'2 or 3 columns of boxes, up to 8',
+			'2 or 3 columns of boxes, or full width stacked boxes, up to 8',
 			array_merge(
 				s3sp_group_params(
 					$tag,
@@ -1428,9 +1487,10 @@ function s3sp_register_modules() {
 					array(
 						array(
 							'type'       => 'dropdown',
-							'heading'    => 'Columns',
-							'param_name' => 'columns',
-							'value'      => s3sp_opts( array( '2' => '2 columns', '3' => '3 columns' ) ),
+							'heading'     => 'Columns',
+							'param_name'  => 'columns',
+							'value'       => s3sp_opts( array( '2' => '2 columns', '3' => '3 columns', 'full' => 'Full width columns' ) ),
+							'description' => 'Full width columns stacks the boxes one under the other, each as wide as the content area, on every screen size. Good for boxes with a lot of copy.',
 						),
 						array(
 							'type'       => 'dropdown',
@@ -1456,6 +1516,7 @@ function s3sp_register_modules() {
 							'heading'    => 'Text alignment',
 							'param_name' => 'alignment',
 							'value'      => s3sp_opts( array( 'center' => 'Center', 'left' => 'Left' ) ),
+							'description' => 'Applies to the icon, title and button. The body copy in a box is always left aligned.',
 						),
 					)
 				),
